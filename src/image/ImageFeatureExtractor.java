@@ -1,5 +1,5 @@
 package image;
 
-public class FeatureExtractor {
+public class ImageFeatureExtractor {
 
 }

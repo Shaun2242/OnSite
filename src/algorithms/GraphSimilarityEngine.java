@@ -1,5 +1,5 @@
 package algorithms;
 
-public class SimilarityDetector {
+public class GraphSimilarityEngine {
 
 }
