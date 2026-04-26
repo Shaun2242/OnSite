@@ -43,10 +43,10 @@ public class ControlPanel {
 	    // Buttons
 	    Button uploadBtn = createButton("Upload Image");
 	    Button graphBtn = createButton("Generate Graph");
-	    Button classifyBtn = createButton("Run Classification");
+	    Button classifyBtn = createButton("Run Similarity");
 	    Button startBtn = createButton("Select Start");
 	    Button endBtn = createButton("Select End");
-	    Button pathBtn = createButton("Run A*");
+	    Button pathBtn = createButton("Find Path");
 
 	    Button toggleGraphBtn = createButton("Toggle Graph");
 	    Button toggleHeatmapBtn = createButton("Toggle Heatmap");
