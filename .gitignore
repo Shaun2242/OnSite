@@ -4,7 +4,10 @@ bin/
 out/
 build/
 
-# === Logs ===
+# Build directories
+dist/
+
+# Log file
 *.log
 
 # === BlueJ ===
@@ -21,11 +24,11 @@ build/
 *.tar.gz
 *.rar
 
-# === JVM crash logs ===
-hs_err_pid*
-replay_pid*
-
 # === IDEs ===
 .idea/
 .vscode/
 *.iml
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
