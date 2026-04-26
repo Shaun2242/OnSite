@@ -65,7 +65,14 @@ public class Graph {
         List<Edge> edges = adjacencyList.get(source);
         edges.removeIf(e -> e.getTarget().equals(target));
     }
-
+    
+    public List<Edge> getEdges(Node node) {
+        if (!adjacencyList.containsKey(node)) {
+            throw new IllegalArgumentException("Node not found");
+        }
+        return adjacencyList.get(node);
+    }
+    
     public List<Node> getNeighbors(Node node) {
         if (!adjacencyList.containsKey(node)) {
             throw new IllegalArgumentException("Node not found");
