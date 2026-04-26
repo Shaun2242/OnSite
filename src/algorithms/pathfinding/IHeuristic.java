@@ -1,5 +1,8 @@
 package algorithms.pathfinding;
 
-public interface IHeuristic {
+import graph.Node;
 
+public interface IHeuristic<T extends Node> {
+
+    double estimate(T a, T b);
 }
