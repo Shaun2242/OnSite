@@ -59,8 +59,26 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 			}		
 		}
 			
-		return null;
+		return reconstruct(prev, end);
 	}
 	
+
+	//where the actual path comes from
+    private List<T> reconstruct(Map<T, T> prev, T end) {
+
+        List<T> path = new ArrayList<>(); //create a path list(stores nodes from start to end)
+        
+        T current = end; //start from end
+
+        //loop backwards until you reach start node (null - start node has no prev node)
+        while (current != null) {
+            path.add(current);//Add current node to path list
+            current = prev.get(current);// set current to prev, thus moving backwards in path iteratively
+        }
+
+        //note movement was backward, same as storage
+        Collections.reverse(path);//hence reverse
+        return path;
+    }
 
 }
