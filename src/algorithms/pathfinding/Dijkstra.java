@@ -38,6 +38,8 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 		//main loop
 		while(!pq.isEmpty()) {
 			T current = pq.poll(); //pick node with smallest distance so far
+			
+			
 			if(current.equals(end)) break; //if end is reached, stop/break
 			
 			//iterates through edges of current nodes
