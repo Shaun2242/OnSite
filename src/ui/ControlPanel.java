@@ -55,10 +55,16 @@ public class ControlPanel {
 	    Button resetBtn = createButton("Reset");		
 
 		graphBtn.setOnAction(e -> controller.generateGraph());
-	    classifyBtn.setOnAction(e -> controller.runClassification());
+		
+		//to update
+	    classifyBtn.setOnAction(e -> controller.runSimilarity(null, null));
+	    
 	    startBtn.setOnAction(e -> controller.enableStartSelection());
 	    endBtn.setOnAction(e -> controller.enableEndSelection());
-	    pathBtn.setOnAction(e -> controller.runPathfinding());
+	    
+	    //to update
+	    pathBtn.setOnAction(e -> controller.runPathfinding('a', null, null));
+	    
 	    resetBtn.setOnAction(e -> controller.reset());
 	    toggleGraphBtn.setOnAction(e -> controller.toggleGraph());
 	    toggleHeatmapBtn.setOnAction(e -> controller.toggleHeatmap());
