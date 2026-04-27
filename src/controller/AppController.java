@@ -6,6 +6,12 @@ import javafx.scene.image.Image;
 import ui.ImagePanel;
 import ui.MainWindow;
 import java.io.FileInputStream;
+import java.util.List;
+
+import algorithms.pathfinding.Dijkstra;
+import algorithms.pathfinding.AStar;
+import algorithms.pathfinding.IPathfindingAlgorithm;
+import graph.Node;
 
 public class AppController {
 	
@@ -137,11 +143,37 @@ public class AppController {
 		 System.out.println("Select End mode enabled");
 	}
 
-	public void runPathfinding() {
-		// TODO Auto-generated method stub
-		 System.out.println("Run A* clicked");
-	}
+	//updated runPathfinding method
+	public List<Node> runPathfinding(char type, Node start, Node end) {
 
+	    IPathfindingAlgorithm<Node> algo;
+	    
+	    switch(type) {
+	    
+		    case 'A':
+		    case 'a':
+		    	System.out.println("Run \"AStar\" clicked!");
+		        algo = new AStar<>();
+		    	
+		    	break;
+		    	
+		    case 'D':
+		    case 'd':
+		    	System.out.println("Run \"Dijkstra\" clicked!");
+		        algo = new Dijkstra<>();
+		    	
+		    	break;
+		    
+		    default: 
+		    	System.out.println("Invalid input! \n" + type + " entered. Required: A for AStar or D for Dijkstra\n");
+		    	break;
+	    }
+	    
+	    //uncomment and update once graph is available
+	    //return algo.findPath(graph, start, end);
+	    return null;
+	}
+	
 	public void reset() {
 		// TODO Auto-generated method stub
 		currentMode = Mode.NONE;
