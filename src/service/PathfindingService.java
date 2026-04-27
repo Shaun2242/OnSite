@@ -31,8 +31,10 @@ public class PathfindingService {
     }
     public List<Node> find(char type, Graph graph, Node start, Node end) {
 
+    	//enfore caps
+    	char key = Character.toUpperCase(type);
     	//algorithms.get returns instance of either AStar or Dijkstra to store in algo 
-        IPathfindingAlgorithm<Node> algo = algorithms.get(Character.toUpperCase(type));
+    	IPathfindingAlgorithm<Node> algo = algorithms.get(key);
 
         //Accepted/available keys are A and D. Anything else returns null because they dont exist or map to any instance defined
         if (algo == null) {
