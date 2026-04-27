@@ -3,6 +3,8 @@ package controller;
 import java.io.File;
 
 import javafx.scene.image.Image;
+import service.PathfindingService;
+import service.SimilarityService;
 import ui.ImagePanel;
 import ui.MainWindow;
 import java.io.FileInputStream;
@@ -11,6 +13,7 @@ import java.util.List;
 import algorithms.pathfinding.Dijkstra;
 import algorithms.pathfinding.AStar;
 import algorithms.pathfinding.IPathfindingAlgorithm;
+import graph.Graph;
 import graph.Node;
 
 public class AppController {
@@ -24,6 +27,9 @@ public class AppController {
 	private boolean showPath = false;
 	private Image image;
 	
+    private Graph graph;
+    private final PathfindingService pathService;
+    private final SimilarityService similarityService;
 	
 	//Modes
 	private enum Mode{
@@ -38,6 +44,9 @@ public class AppController {
 	private double endX, endY;
 	
 	public AppController() {
+		
+        this.pathService = new PathfindingService();
+        this.similarityService = new SimilarityService();
 		
 	}
 	
@@ -138,36 +147,16 @@ public class AppController {
 		 System.out.println("Select End mode enabled");
 	}
 
-	//updated runPathfinding method
-	public List<Node> runPathfinding(char type, Node start, Node end) {
+    //updated runPathfinding
+    public List<Node> runPathfinding(char type, Node start, Node end) {
+        return pathService.find(type, graph, start, end);
+    }
 
-	    IPathfindingAlgorithm<Node> algo;
-	    
-	    switch(type) {
-	    
-		    case 'A':
-		    case 'a':
-		    	System.out.println("Run \"AStar\" clicked!");
-		        algo = new AStar<>();
-		    	
-		    	break;
-		    	
-		    case 'D':
-		    case 'd':
-		    	System.out.println("Run \"Dijkstra\" clicked!");
-		        algo = new Dijkstra<>();
-		    	
-		    	break;
-		    
-		    default: 
-		    	System.out.println("Invalid input! \n" + type + " entered. Required: A for AStar or D for Dijkstra\n");
-		    	break;
-	    }
-	    
-	    //uncomment and update once graph is available
-	    //return algo.findPath(graph, start, end);
-	    return null;
-	}
+ 
+    public double runSimilarity(Graph g1, Graph g2) {
+        return similarityService.compare(g1, g2);
+    }
+    
 	
 	public void reset() {
 		// TODO Auto-generated method stub
