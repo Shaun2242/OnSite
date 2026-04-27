@@ -20,7 +20,7 @@ public class PathfindingService {
     	
         algorithms = new HashMap<>();//create empty table
         algorithms.put('A', new AStar<>());//add 'A' key, and map it to an instance of AStar
-        algorithms.put('D', new Dijkstra<>());//add 'B' key, and map it to an instance of Dijkstra
+        algorithms.put('D', new Dijkstra<>());//add 'D' key, and map it to an instance of Dijkstra
         
         //toDelete() - remind me
         /*Basically:
