@@ -126,11 +126,6 @@ public class AppController {
 		System.out.println("Generate Graph clicked");
 	}
 
-	public void runClassification() {
-		// TODO Auto-generated method stub
-		System.out.println("Run Classification clicked");
-	}
-
 	public void enableStartSelection() {
 		// TODO Auto-generated method stub
 		currentMode = Mode.START;
