@@ -6,6 +6,8 @@ import java.util.List;
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
+import graph.CustomPriorityQueue;
+import graph.CustomList;
 
 public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 
@@ -18,16 +20,20 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<T> findPath(Graph graph, T start, T end) {
-		
+			
 		//T - node, Double - Distance from start | basically a distance table
-		Map<T, Double> distance = new HashMap<>(); //will store known distance from start node to every node
+		java.util.Map<T, Double> distance = new java.util.HashMap<>(); //will store known distance from start node to every node
+		
 		//T - node, T where we came from
-		Map<T, T> prev = new HashMap<>(); // will track previous node
+		java.util.Map<T, T> prev = new java.util.HashMap<>(); // will track previous node
 		
 		//node with smallest distance from start has highest priority
-		PriorityQueue<T> pq = new PriorityQueue<>(Comparator.comparingDouble(distance::get));
+		CustomPriorityQueue<T> pq = new CustomPriorityQueue<>();
 		
-		for(Node n : graph.getAllNodes()) {
+		CustomList<Node> allNodes = graph.getAllNodes();
+	
+		for (int i = 0; i < allNodes.size(); i++) {
+			Node n = allNodes.get(i);
 			T node = (T) n; //cast generic node to T type
 			distance.put(node, Double.MAX_VALUE); //set initial distance to inf (check declaration of "distance")
 		}
@@ -37,18 +43,23 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 		
 		//main loop
 		while(!pq.isEmpty()) {
-			T current = pq.poll(); //pick node with smallest distance so far
+			T current = pq.poll(distance); //pick node with smallest distance so far
 			
 			
 			if(current.equals(end)) break; //if end is reached, stop/break
 			
 			//iterates through edges of current nodes
-			for(Edge e : graph.getEdges(current)) {
+			CustomList<Edge> edges = graph.getEdges(current);
+	
+			for (int i = 0; i < edges.size(); i++) {
+	
+			    Edge e = edges.get(i);
+	
 			    T neighbor = (T) e.getTarget(); //destination node of edge
-
+	
 			    //distance(start to current) + distance(cuurent to neighbor)
 			    double newDistance = distance.get(current) + e.getWeight();
-
+	
 			    //if new distance is shorter than what we prev knew...
 			    if (newDistance < distance.get(neighbor)) {
 			    	//update new shorter dustance(desired)
@@ -66,7 +77,7 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	
 
 	//where the actual path comes from
-    private List<T> reconstruct(Map<T, T> prev, T end) {
+    private List<T> reconstruct(java.util.Map<T, T> prev, T end) {
 
         List<T> path = new ArrayList<>(); //create a path list(stores nodes from start to end)
         

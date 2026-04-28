@@ -1,13 +1,11 @@
 package graph;
 
-import java.util.*;
-
 public class Graph {
 
-    private final Map<Node, List<Edge>> adjacencyList;
+    private final CustomMap adjacencyList;
 
     public Graph() {
-        adjacencyList = new HashMap<>();
+        adjacencyList = new CustomMap();
     }
 
     // ========================
@@ -17,7 +15,7 @@ public class Graph {
         if (adjacencyList.containsKey(node)) {
             throw new IllegalArgumentException("Duplicate node: " + node.getId());
         }
-        adjacencyList.put(node, new ArrayList<>());
+        adjacencyList.put(node, new CustomList<Edge>());
     }
 
     public void removeNode(Node node) {
@@ -27,14 +25,25 @@ public class Graph {
 
         adjacencyList.remove(node);
 
-        // Remove edges pointing TO this node
-        for (List<Edge> edges : adjacencyList.values()) {
-            edges.removeIf(edge -> edge.getTarget().equals(node));
+        // manually remove incoming edges
+        CustomList<Node> nodes = adjacencyList.keySet();
+
+        for (int i = 0; i < nodes.size(); i++) {
+            Node n = nodes.get(i);
+
+            CustomList<Edge> edges = adjacencyList.get(n);
+
+            for (int j = 0; j < edges.size(); j++) {
+                if (edges.get(j).getTarget().equals(node)) {
+                    edges.removeAt(j);
+                    j--;
+                }
+            }
         }
     }
 
-    public Set<Node> getAllNodes() {
-        return adjacencyList.keySet(); 
+    public CustomList<Node> getAllNodes() {
+        return adjacencyList.keySet();
     }
 
     // ========================
@@ -45,10 +54,12 @@ public class Graph {
             throw new IllegalArgumentException("Invalid node reference");
         }
 
-        List<Edge> edges = adjacencyList.get(source);
+        CustomList<Edge> edges = adjacencyList.get(source);
 
         // Prevent duplicate edge
-        for (Edge e : edges) {
+        for (int i = 0; i < edges.size(); i++) {
+            Edge e = edges.get(i);
+
             if (e.getTarget().equals(target)) {
                 throw new IllegalArgumentException("Duplicate edge");
             }
@@ -62,26 +73,36 @@ public class Graph {
             throw new IllegalArgumentException("Source node not found");
         }
 
-        List<Edge> edges = adjacencyList.get(source);
-        edges.removeIf(e -> e.getTarget().equals(target));
+        CustomList<Edge> edges = adjacencyList.get(source);
+
+        for (int i = 0; i < edges.size(); i++) {
+            if (edges.get(i).getTarget().equals(target)) {
+                edges.removeAt(i);
+                i--;
+            }
+        }
     }
-    
-    public List<Edge> getEdges(Node node) {
+
+    public CustomList<Edge> getEdges(Node node) {
         if (!adjacencyList.containsKey(node)) {
             throw new IllegalArgumentException("Node not found");
         }
         return adjacencyList.get(node);
     }
-    
-    public List<Node> getNeighbors(Node node) {
+
+    public CustomList<Node> getNeighbors(Node node) {
         if (!adjacencyList.containsKey(node)) {
             throw new IllegalArgumentException("Node not found");
         }
 
-        List<Node> neighbors = new ArrayList<>();
-        for (Edge edge : adjacencyList.get(node)) {
-            neighbors.add(edge.getTarget());
+        CustomList<Node> neighbors = new CustomList<>();
+
+        CustomList<Edge> edges = adjacencyList.get(node);
+
+        for (int i = 0; i < edges.size(); i++) {
+            neighbors.add(edges.get(i).getTarget());
         }
+
         return neighbors;
     }
 
@@ -89,11 +110,20 @@ public class Graph {
     // DEBUG / TESTING
     // ========================
     public void printGraph() {
-        for (Node node : adjacencyList.keySet()) {
+        CustomList<Node> nodes = adjacencyList.keySet();
+
+        for (int i = 0; i < nodes.size(); i++) {
+            Node node = nodes.get(i);
+
             System.out.print(node + " -> ");
-            for (Edge edge : adjacencyList.get(node)) {
+
+            CustomList<Edge> edges = adjacencyList.get(node);
+
+            for (int j = 0; j < edges.size(); j++) {
+                Edge edge = edges.get(j);
                 System.out.print(edge.getTarget() + "(" + edge.getWeight() + ") ");
             }
+
             System.out.println();
         }
     }

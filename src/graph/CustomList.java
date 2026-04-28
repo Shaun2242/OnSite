@@ -1,0 +1,79 @@
+package graph;
+
+public class CustomList<T> {
+
+    private T[] data;
+    private int size;
+    private int capacity;
+
+    @SuppressWarnings("unchecked")
+    public CustomList() {
+        this.capacity = 10;
+        this.size = 0;
+        this.data = (T[]) new Object[capacity];
+    }
+
+    // ADD ELEMENT
+    public void add(T item) {
+        if (size == capacity) {
+            resize();
+        }
+        data[size] = item;
+        size++;
+    }
+
+    // GET ELEMENT
+    public T get(int index) {
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Invalid index: " + index);
+        }
+        return data[index];
+    }
+
+    // REMOVE AT INDEX
+    public void removeAt(int index) {
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Invalid index: " + index);
+        }
+
+        for (int i = index; i < size - 1; i++) {
+            data[i] = data[i + 1];
+        }
+
+        data[size - 1] = null;
+        size--;
+    }
+
+    // SIZE
+    public int size() {
+        return size;
+    }
+
+    // IS EMPTY
+    public boolean isEmpty() {
+        return size == 0;
+    }
+
+    // CONTAINS
+    public boolean contains(T item) {
+        for (int i = 0; i < size; i++) {
+            if (data[i].equals(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // RESIZE ARRAY
+    @SuppressWarnings("unchecked")
+    private void resize() {
+        capacity = capacity * 2;
+        T[] newData = (T[]) new Object[capacity];
+
+        for (int i = 0; i < size; i++) {
+            newData[i] = data[i];
+        }
+
+        data = newData;
+    }
+}
