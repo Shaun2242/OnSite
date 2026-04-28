@@ -13,6 +13,7 @@ import java.util.List;
 import algorithms.pathfinding.Dijkstra;
 import algorithms.pathfinding.AStar;
 import algorithms.pathfinding.IPathfindingAlgorithm;
+import graph.CustomList;
 import graph.Graph;
 import graph.Node;
 
@@ -148,7 +149,7 @@ public class AppController {
 	}
 
     //updated runPathfinding
-    public List<Node> runPathfinding(char type, Node start, Node end) {
+    public CustomList<Node> runPathfinding(char type, Node start, Node end) {
         return pathService.find(type, graph, start, end);
     }
 
