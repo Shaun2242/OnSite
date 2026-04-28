@@ -76,4 +76,20 @@ public class CustomList<T> {
 
         data = newData;
     }
+    
+    
+    public void reverse() {
+        int left = 0;
+        int right = size - 1;
+
+        while(left < right) 
+        {
+            T temp = data[left];
+            data[left] = data[right];
+            data[right] = temp;
+
+            left++;
+            right--;
+        }
+    }
 }
