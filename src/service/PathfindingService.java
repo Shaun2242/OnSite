@@ -3,11 +3,11 @@ package service;
 import algorithms.pathfinding.AStar;
 import algorithms.pathfinding.Dijkstra;
 import algorithms.pathfinding.IPathfindingAlgorithm;
+import graph.CustomList;
 import graph.Graph;
 import graph.Node;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class PathfindingService {
@@ -29,7 +29,7 @@ public class PathfindingService {
          * 'D' | Dijkstra<>
          */     
     }
-    public List<Node> find(char type, Graph graph, Node start, Node end) {
+    public CustomList<Node> find(char type, Graph graph, Node start, Node end) {
 
     	//enfore caps
     	char key = Character.toUpperCase(type);

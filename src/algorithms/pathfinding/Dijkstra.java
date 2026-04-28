@@ -1,12 +1,14 @@
 package algorithms.pathfinding;
 
-import java.util.*;
-import java.util.List;
+
 
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
 import graph.CustomPriorityQueue;
+
+import java.util.Collections;
+
 import graph.CustomList;
 
 public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
@@ -19,7 +21,7 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	*/
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<T> findPath(Graph graph, T start, T end) {
+	public CustomList<T> findPath(Graph graph, T start, T end) {
 			
 		//T - node, Double - Distance from start | basically a distance table
 		java.util.Map<T, Double> distance = new java.util.HashMap<>(); //will store known distance from start node to every node
@@ -77,9 +79,9 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	
 
 	//where the actual path comes from
-    private List<T> reconstruct(java.util.Map<T, T> prev, T end) {
+    private CustomList<T> reconstruct(java.util.Map<T, T> prev, T end) {
 
-        List<T> path = new ArrayList<>(); //create a path list(stores nodes from start to end)
+    	CustomList<T> path = new CustomList<>(); //create a path list(stores nodes from start to end)
         
         T current = end; //start from end
 
@@ -90,7 +92,7 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
         }
 
         //note movement was backward, same as storage
-        Collections.reverse(path);//hence reverse
+        //Collections.reverse(path);//hence reverse
         return path;
     }
 
