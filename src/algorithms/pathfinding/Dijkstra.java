@@ -1,13 +1,11 @@
 package algorithms.pathfinding;
 
-import java.util.*;
-import java.util.List;
-
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
 import graph.CustomPriorityQueue;
 import graph.CustomList;
+import graph.CustomMap;
 
 public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 
@@ -22,10 +20,10 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	public CustomList<T> findPath(Graph graph, T start, T end) {
 			
 		//T - node, Double - Distance from start | basically a distance table
-		java.util.Map<T, Double> distance = new java.util.HashMap<>(); //will store known distance from start node to every node
+		CustomMap<T, Double> distance = new CustomMap<>(); //will store known distance from start node to every node
 		
 		//T - node, T where we came from
-		java.util.Map<T, T> prev = new java.util.HashMap<>(); // will track previous node
+		CustomMap<T, T> prev = new CustomMap<>(); // will track previous node
 		
 		//node with smallest distance from start has highest priority
 		CustomPriorityQueue<T> pq = new CustomPriorityQueue<>();
@@ -77,7 +75,7 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	
 
 	//where the actual path comes from
-    private CustomList<T> reconstruct(java.util.Map<T, T> prev, T end) {
+    private CustomList<T> reconstruct(CustomMap<T, T> prev, T end) {
 
     	CustomList<T> path = new CustomList<>(); //create a path list(stores nodes from start to end)
         
