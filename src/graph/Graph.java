@@ -2,15 +2,16 @@ package graph;
 
 public class Graph {
 
-    private final CustomMap adjacencyList;
+    private final CustomMap<Node, CustomList<Edge>> adjacencyList;
 
     public Graph() {
-        adjacencyList = new CustomMap();
+        adjacencyList = new CustomMap<Node, CustomList<Edge>>();
     }
 
     // ========================
     // NODE OPERATIONS
     // ========================
+
     public void addNode(Node node) {
         if (adjacencyList.containsKey(node)) {
             throw new IllegalArgumentException("Duplicate node: " + node.getId());
@@ -25,7 +26,6 @@ public class Graph {
 
         adjacencyList.remove(node);
 
-        // manually remove incoming edges
         CustomList<Node> nodes = adjacencyList.keySet();
 
         for (int i = 0; i < nodes.size(); i++) {
@@ -49,6 +49,7 @@ public class Graph {
     // ========================
     // EDGE OPERATIONS
     // ========================
+
     public void addEdge(Node source, Node target, double weight) {
         if (!adjacencyList.containsKey(source) || !adjacencyList.containsKey(target)) {
             throw new IllegalArgumentException("Invalid node reference");
@@ -56,7 +57,6 @@ public class Graph {
 
         CustomList<Edge> edges = adjacencyList.get(source);
 
-        // Prevent duplicate edge
         for (int i = 0; i < edges.size(); i++) {
             Edge e = edges.get(i);
 
@@ -96,7 +96,6 @@ public class Graph {
         }
 
         CustomList<Node> neighbors = new CustomList<>();
-
         CustomList<Edge> edges = adjacencyList.get(node);
 
         for (int i = 0; i < edges.size(); i++) {
@@ -107,8 +106,9 @@ public class Graph {
     }
 
     // ========================
-    // DEBUG / TESTING
+    // DEBUG
     // ========================
+
     public void printGraph() {
         CustomList<Node> nodes = adjacencyList.keySet();
 

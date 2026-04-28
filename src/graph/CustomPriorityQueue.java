@@ -19,7 +19,7 @@ public class CustomPriorityQueue<T> {
     }
 
     // POLL (REMOVE SMALLEST BASED ON DISTANCE MAP)
-    public T poll(java.util.Map<T, Double> distance) {
+    public T poll(CustomMap<T, Double> distance) {
 
         if (isEmpty()) {
             return null;
