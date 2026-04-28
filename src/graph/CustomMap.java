@@ -1,104 +1,76 @@
 package graph;
 
-public class CustomMap {
-	
-	private CustomList<Entry> entries;
-	
-	public CustomMap() {
-	    entries = new CustomList<>();
-	}
-	
-	public boolean containsKey(Node key) {
+public class CustomMap<K, V> {
 
-	    for (int i = 0; i < entries.size(); i++) {
+    private CustomList<Entry<K, V>> entries;
 
-	        Entry entry = entries.get(i);
+    public CustomMap() {
+        entries = new CustomList<>();
+    }
 
-	        if (entry.key.equals(key)) {
-	            return true;
-	        }
-	    }
+    public boolean containsKey(K key) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry<K, V> entry = entries.get(i);
 
-	    return false;
-	}
-	
-	
-	public CustomList<Edge> get(Node key) {
+            if (entry.getKey().equals(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-	    for (int i = 0; i < entries.size(); i++) {
+    public V get(K key) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry<K, V> entry = entries.get(i);
 
-	        Entry entry = entries.get(i);
+            if (entry.getKey().equals(key)) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
 
-	        if (entry.key.equals(key)) {
-	            return entry.value;
-	        }
-	    }
+    public void put(K key, V value) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry<K, V> entry = entries.get(i);
 
-	    return null; // key not found
-	}
-	
-	public void put(Node key, CustomList<Edge> value) {
+            if (entry.getKey().equals(key)) {
+                entry.setValue(value); // update
+                return;
+            }
+        }
 
-	    // 1. Check if key already exists
-	    for (int i = 0; i < entries.size(); i++) {
+        entries.add(new Entry<>(key, value)); // insert
+    }
 
-	        Entry entry = entries.get(i);
+    public V remove(K key) {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry<K, V> entry = entries.get(i);
 
-	        if (entry.key.equals(key)) {
-	            // update existing value
-	            entry.value = value;
-	            return;
-	        }
-	    }
+            if (entry.getKey().equals(key)) {
+                V value = entry.getValue();
+                entries.removeAt(i);
+                return value;
+            }
+        }
+        return null;
+    }
 
-	    // 2. If key does not exist, create new entry
-	    Entry newEntry = new Entry(key, value);
-	    entries.add(newEntry);
-	}
-	
-	public void remove(Node key) {
+    public int size() {
+        return entries.size();
+    }
 
-	    for (int i = 0; i < entries.size(); i++) {
+    public boolean isEmpty() {
+        return entries.size() == 0;
+    }
 
-	        Entry entry = entries.get(i);
+    public CustomList<K> keySet() {
+        CustomList<K> keys = new CustomList<>();
 
-	        if (entry.key.equals(key)) {
-	            entries.removeAt(i);
-	            return;
-	        }
-	    }
+        for (int i = 0; i < entries.size(); i++) {
+            keys.add(entries.get(i).getKey());
+        }
 
-	    throw new IllegalArgumentException("Key not found: " + key);
-	}
-	
-	public CustomList<Node> keySet() {
-
-	    CustomList<Node> keys = new CustomList<>();
-
-	    for (int i = 0; i < entries.size(); i++) {
-
-	        Entry entry = entries.get(i);
-	        keys.add(entry.key);
-	    }
-
-	    return keys;
-	}
-	
-	public CustomList<CustomList<Edge>> values() {
-
-	    CustomList<CustomList<Edge>> allValues = new CustomList<>();
-
-	    for (int i = 0; i < entries.size(); i++) {
-
-	        Entry entry = entries.get(i);
-	        allValues.add(entry.value);
-	    }
-
-	    return allValues;
-	}
-	
-	
-	
-
-
+        return keys;
+    }
 }
