@@ -58,6 +58,11 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 			for (int i = 0; i < edges.size(); i++) {
 	
 			    Edge<T> e = edges.get(i);
+			    
+			    if(e.getWeight() < 0) 
+			    {
+			        throw new IllegalArgumentException("Dijkstra does not support negative edge weights");
+			    }
 	
 			    T neighbor = e.getTarget(); 
 	
@@ -74,6 +79,12 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 			        pq.add(new PQEntry<>(neighbor, newDistance)); // FIXED
 			    }
 			}		
+		}
+		
+		//If the end node was never reached (still at MAX_VALUE), then no valid path exists.
+		//then Return an empty list to indicate disconnected graph.
+		if (!start.equals(end) && distance.get(end) == Double.MAX_VALUE) {
+			return new CustomList<>();
 		}
 			
 		return reconstruct(prev, end);
@@ -92,6 +103,7 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
             path.add(current);//Add current node to path list
             current = prev.get(current);// set current to prev, thus moving backwards in path iteratively
         }
+        
 
         //note movement was backward, same as storage
         path.reverse();//hence reverse
