@@ -75,4 +75,4 @@ public class ImageFeatureExtractor {
         return extractIntensity(rgb) / 255.0;
     }
     
-}/
+}
