@@ -8,17 +8,17 @@ import graph.CustomMap;
 import graph.Graph;
 import graph.Node;
 
-public class PathfindingService {
+public class PathfindingService<T extends Node> {
 
 	//key - a character A or D for either AStar or Dijkstra
 	//value - instance of either algorithm class implementations
-    private final CustomMap<Character, IPathfindingAlgorithm<Node>> algorithms;
+    private final CustomMap<Character, IPathfindingAlgorithm<T>> algorithms;
 
     public PathfindingService() {
     	
         algorithms = new CustomMap<>();//create empty table
-        algorithms.put('A', new AStar<>());//add 'A' key, and map it to an instance of AStar
-        algorithms.put('D', new Dijkstra<>());//add 'D' key, and map it to an instance of Dijkstra
+        algorithms.put('A', new AStar<T>());//add 'A' key, and map it to an instance of AStar
+        algorithms.put('D', new Dijkstra<T>());//add 'D' key, and map it to an instance of Dijkstra
         
         //toDelete() - remind me
         /*Basically:
@@ -27,12 +27,12 @@ public class PathfindingService {
          * 'D' | Dijkstra<>
          */     
     }
-    public CustomList<Node> find(char type, Graph graph, Node start, Node end) {
+    public CustomList<T> find(char type, Graph<T> graph, T start, T end) {
 
     	//enfore caps
     	char key = Character.toUpperCase(type);
     	//algorithms.get returns instance of either AStar or Dijkstra to store in algo 
-    	IPathfindingAlgorithm<Node> algo = algorithms.get(key);
+    	IPathfindingAlgorithm<T> algo = algorithms.get(key);
 
         //Accepted/available keys are A and D. Anything else returns null because they dont exist or map to any instance defined
         if (algo == null) {

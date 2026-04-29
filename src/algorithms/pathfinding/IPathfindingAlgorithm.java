@@ -7,5 +7,5 @@ import graph.Node;
 
 public interface IPathfindingAlgorithm<T extends Node> {
 
-    CustomList<T> findPath(Graph graph, T start, T goal);
+    CustomList<T> findPath(Graph<T> graph, T start, T goal);
 }

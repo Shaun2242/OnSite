@@ -5,8 +5,6 @@ import graph.Graph;
 import graph.Node;
 import graph.CustomPriorityQueue;
 
-import java.util.Collections;
-
 import graph.CustomList;
 import graph.CustomMap;
 
@@ -18,9 +16,8 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	 * param end - exit node (finish line)
 	 * return list (ordered) of nodes in the line of the shortest path(what we want)
 	*/
-	@SuppressWarnings("unchecked")
 	@Override
-	public CustomList<T> findPath(Graph graph, T start, T end) {
+	public CustomList<T> findPath(Graph<T> graph, T start, T end) {
 			
 		//T - node, Double - Distance from start | basically a distance table
 		CustomMap<T, Double> distance = new CustomMap<>(); //will store known distance from start node to every node
@@ -31,11 +28,11 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 		//node with smallest distance from start has highest priority
 		CustomPriorityQueue<T> pq = new CustomPriorityQueue<>();
 		
-		CustomList<Node> allNodes = graph.getAllNodes();
+		CustomList<T> allNodes = graph.getAllNodes();
 	
 		for (int i = 0; i < allNodes.size(); i++) {
-			Node n = allNodes.get(i);
-			T node = (T) n; //cast generic node to T type
+			T node = allNodes.get(i);
+
 			distance.put(node, Double.MAX_VALUE); //set initial distance to inf (check declaration of "distance")
 		}
 		
@@ -50,11 +47,11 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 			if(current.equals(end)) break; //if end is reached, stop/break
 			
 			//iterates through edges of current nodes
-			CustomList<Edge> edges = graph.getEdges(current);
+			CustomList<Edge<T>> edges = graph.getEdges(current);
 	
 			for (int i = 0; i < edges.size(); i++) {
 	
-			    Edge e = edges.get(i);
+			    Edge<T> e = edges.get(i);
 	
 			    T neighbor = (T) e.getTarget(); //destination node of edge
 	
