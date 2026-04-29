@@ -1,47 +1,91 @@
 package data_structures;
 
-public class CustomPriorityQueue<T> {
+import graph.Node;
 
-    private CustomList<T> data;
+public class CustomPriorityQueue<T extends Node> {
+
+    private CustomList<PQEntry<T>> heap;
 
     public CustomPriorityQueue() {
-        data = new CustomList<>();
+        heap = new CustomList<>();
     }
 
-    // ADD ELEMENT
-    public void add(T item) {
-        data.add(item);
+    public void add(PQEntry<T> entry) {
+        heap.add(entry);
+        upheap(heap.size() - 1);
     }
 
-    // CHECK IF EMPTY
-    public boolean isEmpty() {
-        return data.size() == 0;
-    }
-
-    // POLL (REMOVE SMALLEST BASED ON DISTANCE MAP)
-    public T poll(CustomMap<T, Double> distance) {
-
+    public PQEntry<T> poll() {
         if (isEmpty()) {
             return null;
         }
 
-        int bestIndex = 0;
-        T bestNode = data.get(0);
-        double bestDistance = distance.get(bestNode);
+        PQEntry<T> min = heap.get(0);
 
-        for (int i = 1; i < data.size(); i++) {
+        // Move last element to root
+        PQEntry<T> last = heap.removeAt(heap.size() - 1);
 
-            T current = data.get(i);
-            double currentDistance = distance.get(current);
-
-            if (currentDistance < bestDistance) {
-                bestDistance = currentDistance;
-                bestNode = current;
-                bestIndex = i;
-            }
+        if (!isEmpty()) {
+            heap.set(0, last);
+            downheap(0);
         }
 
-        data.removeAt(bestIndex);
-        return bestNode;
+        return min;
+    }
+
+    public PQEntry<T> peek() {
+        if (isEmpty()) return null;
+        return heap.get(0);
+    }
+
+    public boolean isEmpty() {
+        return heap.size() == 0;
+    }
+
+    public int size() {
+        return heap.size();
+    }
+
+    private void upheap(int index) {
+        while (index > 0) {
+            int parent = (index - 1) / 2;
+
+            if (heap.get(index).compareTo(heap.get(parent)) >= 0) {
+                break;
+            }
+
+            swap(index, parent);
+            index = parent;
+        }
+    }
+
+    private void downheap(int index) {
+        int size = heap.size();
+
+        while (true) {
+            int left = 2 * index + 1;
+            int right = 2 * index + 2;
+            int smallest = index;
+
+            if(left < size && heap.get(left).compareTo(heap.get(smallest)) < 0) 
+            {
+                smallest = left;
+            }
+
+            if(right < size && heap.get(right).compareTo(heap.get(smallest)) < 0){
+                smallest = right;
+            }
+
+            if(smallest == index) break;
+
+            swap(index, smallest);
+            index = smallest;
+        }
+    }
+
+    private void swap(int i, int j) {
+        PQEntry<T> temp = heap.get(i);
+        heap.set(i, heap.get(j));
+        heap.set(j, temp);
     }
 }
