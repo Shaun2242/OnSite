@@ -1,16 +1,16 @@
 package algorithms.similarity;
 
-import graph.Edge;
+
 import graph.Graph;
 import graph.Node;
 
-import java.util.List;
 
-public class GraphSimilarityEngine implements IGraphSimilarity {
+
+public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T> {
 
 	//returns percentage of similarity
 	@Override
-	public double compare(Graph g1, Graph g2) {
+	public double compare(Graph<T> g1, Graph<T> g2) {
 		// TODO Auto-generated method stub
 		return 0;
 	}

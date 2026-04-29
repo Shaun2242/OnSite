@@ -35,12 +35,12 @@ public class CustomMap<K, V> {
             Entry<K, V> entry = entries.get(i);
 
             if (entry.getKey().equals(key)) {
-                entry.setValue(value); // update
+                entry.setValue(value);
                 return;
             }
         }
 
-        entries.add(new Entry<>(key, value)); // insert
+        entries.add(new Entry<>(key, value));
     }
 
     public V remove(K key) {

@@ -8,11 +8,7 @@ import service.SimilarityService;
 import ui.ImagePanel;
 import ui.MainWindow;
 import java.io.FileInputStream;
-import java.util.List;
 
-import algorithms.pathfinding.Dijkstra;
-import algorithms.pathfinding.AStar;
-import algorithms.pathfinding.IPathfindingAlgorithm;
 import graph.CustomList;
 import graph.Graph;
 import graph.Node;
@@ -28,9 +24,9 @@ public class AppController {
 	private boolean showPath = false;
 	private Image image;
 	
-    private Graph graph;
+    private Graph<Node> graph;
     private final PathfindingService pathService;
-    private final SimilarityService similarityService;
+    private final SimilarityService<Node> similarityService;
 	
 	//Modes
 	private enum Mode{

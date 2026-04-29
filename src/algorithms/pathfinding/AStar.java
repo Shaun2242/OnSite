@@ -7,7 +7,7 @@ import graph.Node;
 public class AStar <T extends Node> implements IPathfindingAlgorithm<T>{
 
 	@Override
-	public CustomList<T> findPath(Graph graph, T start, T goal) {
+	public CustomList<T> findPath(Graph<T> graph, T start, T goal) {
 		// TODO Auto-generated method stub
 		return null;
 	}
