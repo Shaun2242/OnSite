@@ -3,10 +3,10 @@ package algorithms.pathfinding;
 import data_structures.CustomList;
 import data_structures.CustomMap;
 import data_structures.CustomPriorityQueue;
+import data_structures.PQEntry;
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
-
 
 public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 
@@ -37,12 +37,18 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 		}
 		
 		distance.put(start, 0.0); //start node has distance zero
-		pq.add(start); //push start node into queue
+		pq.add(new PQEntry<>(start, 0.0)); // FIXED: must wrap in PQEntry
 		
 		//main loop
 		while(!pq.isEmpty()) {
-			T current = pq.poll(distance); //pick node with smallest distance so far
+
+			PQEntry<T> entry = pq.poll(); // FIXED: poll returns PQEntry
+			T current = entry.getNode();
 			
+			// stale entry check (important due to duplicates in heap)
+			if (entry.getPriority() > distance.get(current)) {
+				continue; //to review at the end: optional optimization but required for correctness
+			}
 			
 			if(current.equals(end)) break; //if end is reached, stop/break
 			
@@ -53,19 +59,19 @@ public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 	
 			    Edge<T> e = edges.get(i);
 	
-			    T neighbor = (T) e.getTarget(); //destination node of edge
+			    T neighbor = e.getTarget(); 
 	
-			    //distance(start to current) + distance(cuurent to neighbor)
+			    //distance(start to current) + distance(current to neighbor)
 			    double newDistance = distance.get(current) + e.getWeight();
 	
 			    //if new distance is shorter than what we prev knew...
 			    if (newDistance < distance.get(neighbor)) {
-			    	//update new shorter dustance(desired)
+			    	//update new shorter distance(desired)
 			        distance.put(neighbor, newDistance);
 			        //track path
-			        prev.put(neighbor, current);//the shortest path to neighbor comes through current
+			        prev.put(neighbor, current); //the shortest path to neighbor comes through current
 			        //re-queue
-			        pq.add(neighbor);//Reconsider this node later using its updated (shorter) distance
+			        pq.add(new PQEntry<>(neighbor, newDistance)); // FIXED
 			    }
 			}		
 		}
