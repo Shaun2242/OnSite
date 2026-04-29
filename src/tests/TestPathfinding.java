@@ -1,5 +1,5 @@
 package tests;
-public class test {
+public class TestPathfinding {
 
     public static void main(String[] args) {
  
