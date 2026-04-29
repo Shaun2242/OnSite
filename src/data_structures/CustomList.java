@@ -1,6 +1,8 @@
 package data_structures;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
 
-public class CustomList<T> {
+public class CustomList<T> implements Iterable<T>{
 
     private T[] data;
     private int size;
@@ -107,4 +109,51 @@ public class CustomList<T> {
             right--;
         }
     }
+    
+
+    @Override
+    public String toString() {
+
+        if (size == 0) {
+            return "[]";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+
+        for (int i = 0; i < size; i++) {
+            sb.append(data[i]);
+
+            if (i < size - 1) {
+                sb.append(" -> ");
+            }
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
+
+	@Override
+	public Iterator<T> iterator() {
+		// TODO Auto-generated method stub
+	    return new Iterator<T>() {
+
+	        private int index = 0;
+
+	        @Override
+	        public boolean hasNext() {
+	            return index < size;
+	        }
+
+	        @Override
+	        public T next() {
+	            if (!hasNext()) 
+	            {
+	                throw new NoSuchElementException();
+	            }
+	            return data[index++];
+	        }
+	    };
+	}	
+
 }
