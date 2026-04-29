@@ -107,4 +107,26 @@ public class CustomList<T> {
             right--;
         }
     }
+    
+    @Override
+    public String toString() {
+
+        if (size == 0) {
+            return "[]";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+
+        for (int i = 0; i < size; i++) {
+            sb.append(data[i]);
+
+            if (i < size - 1) {
+                sb.append(" -> ");
+            }
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
 }
