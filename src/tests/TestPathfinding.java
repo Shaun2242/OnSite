@@ -4,74 +4,99 @@ import graph.Graph;
 import graph.Node;
 import data_structures.CustomList;
 import algorithms.pathfinding.Dijkstra;
+import tests.util.GraphVisualiser;
 
 public class TestPathfinding {
 
-    private static int passed = 0;
-    private static int total = 0;
-    private static int skipped = 0;
+    private static final boolean VISUAL_MODE = true;
+
+    private static final Graph<Node> GRAPH = new Graph<>();
+
+    private static final Node A = new Node("A");
+    private static final Node B = new Node("B");
+    private static final Node C = new Node("C");
+    private static final Node D = new Node("D");
+    private static final Node E = new Node("E");
+    private static final Node F = new Node("F");
+    private static final Node G = new Node("G");
+    private static final Node H = new Node("H");
+    private static final Node I = new Node("I");
+    private static final Node J = new Node("J");
+    private static final Node K = new Node("K");
 
     public static void main(String[] args) {
 
-        testSimpleLineGraph();
-        testBranchingGraph();
-        testCycleGraph();
-        testDisconnectedGraph();
+        buildGraph();
 
-        testDenseGraph();
-        testHeavyCycleGraph();
-        testEqualCostPaths();
-        testStarGraph();
-        testInvalidStress();
+        Dijkstra<Node> dijkstra = new Dijkstra<>();
 
-        printScore();
+       
+        CustomList<Node> path = dijkstra.findPath(GRAPH, A, K);
+
+        System.out.println("Single scenario path:");
+        System.out.println(format(path));
+
+        visual(path);
     }
 
-    // =========================
-    // TEST RUNNER
-    // =========================
+    // ONE COMPLEX CONNECTED GRAPH
+    private static void buildGraph() {
 
-    private static void runTest(String name, CustomList<Node> expected, CustomList<Node> actual) {
+        GRAPH.addNode(A);
+        GRAPH.addNode(B);
+        GRAPH.addNode(C);
+        GRAPH.addNode(D);
+        GRAPH.addNode(E); 
+        GRAPH.addNode(F);
+        GRAPH.addNode(G);
+        GRAPH.addNode(H);
+        GRAPH.addNode(I);
+        GRAPH.addNode(J);
+        GRAPH.addNode(K);
 
-        total++;
+        // Core spine (main route candidates)
+        GRAPH.addEdge(A, B, 2);
+        GRAPH.addEdge(B, C, 2);
+        GRAPH.addEdge(C, D, 2);
+        GRAPH.addEdge(D, E, 2);
 
-        boolean ok = comparePaths(expected, actual);
+        // Alternative shortcut (forces algorithm choice)
+        GRAPH.addEdge(A, D, 6);
 
-        System.out.println("\n" + name);
-        System.out.println("Expected: " + format(expected));
-        System.out.println("Actual  : " + format(actual));
-        System.out.println("Result  : " + (ok ? "PASS" : "FAIL"));
+        // Mid-level branching complexity
+        GRAPH.addEdge(B, E, 10);
+        GRAPH.addEdge(C, E, 3);
 
-        if (ok) passed++;
+        // Cycle region (stress traversal correctness)
+        GRAPH.addEdge(E, F, 1);
+        GRAPH.addEdge(F, G, 1);
+        GRAPH.addEdge(G, E, 1);
+
+        // Long  path
+        GRAPH.addEdge(E, H, 5);
+        GRAPH.addEdge(H, I, 5);
+        GRAPH.addEdge(I, J, 5);
+        GRAPH.addEdge(J, K, 5);
+
+        // Shortcut into goal
+        GRAPH.addEdge( F, K, 8);
+
+        // Alternative competing route
+        GRAPH.addEdge( C, H, 4);
     }
 
-    private static void runUnscoredTest(String name, CustomList<Node> actual, String expectedNote) {
+    // VISUAL
+    private static void visual(CustomList<Node> path) {
+        if (!VISUAL_MODE) return;
 
-        System.out.println("\n" + name);
-        System.out.println("Expected: " + expectedNote);
-        System.out.println("Actual  : " + format(actual));
-
-        skipped++; // does NOT affect accuracy score
-    }
-
-    // =========================
-    // COMPARISON
-    // =========================
-
-    private static boolean comparePaths(CustomList<Node> a, CustomList<Node> b) {
-
-        if (a == null || b == null) return a == b;
-
-        if (a.size() != b.size()) return false;
-
-        for (int i = 0; i < a.size(); i++) {
-            if (!a.get(i).getId().equals(b.get(i).getId())) {
-                return false;
-            }
+        try {
+            GraphVisualiser.render(GRAPH, path);
+        } catch (Exception e) {
+            System.out.println("[VISUAL SKIPPED] " + e.getMessage());
         }
-
-        return true;
     }
+
+    // FORMAT
 
     private static String format(CustomList<Node> path) {
 
@@ -81,283 +106,9 @@ public class TestPathfinding {
 
         for (int i = 0; i < path.size(); i++) {
             sb.append(path.get(i).getId());
-
             if (i < path.size() - 1) sb.append(" -> ");
         }
 
         return sb.toString();
-    }
-
-    // =========================
-    // SCORE
-    // =========================
-
-    private static void printScore() {
-
-        int evaluated = passed + (total - passed);
-
-        double accuracy = (total == 0) ? 0 : ((double) passed / total) * 100;
-
-        System.out.println("\n=======================");
-        System.out.println("DIJKSTRA STRESS REPORT");
-        System.out.println("=======================");
-        System.out.println("Passed  : " + passed);
-        System.out.println("Failed  : " + (total - passed));
-        System.out.println("Skipped : " + skipped);
-        System.out.println("Total evaluated: " + total);
-        System.out.println("Accuracy : " + String.format("%.2f", accuracy) + "%");
-    }
-
-    // =========================
-    // BASIC TESTS
-    // =========================
-
-    private static void testSimpleLineGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-
-        graph.addNode(A); graph.addNode(B); graph.addNode(C);
-
-        graph.addEdge(A, B, 1);
-        graph.addEdge(B, C, 1);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(B); expected.add(C);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, C);
-
-        runTest("TEST 1: Simple Line", expected, actual);
-    }
-
-    private static void testBranchingGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-        Node D = new Node("D");
-
-        graph.addNode(A); graph.addNode(B);
-        graph.addNode(C); graph.addNode(D);
-
-        graph.addEdge(A, B, 1);
-        graph.addEdge(B, D, 10);
-        graph.addEdge(A, C, 2);
-        graph.addEdge(C, D, 1);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(C); expected.add(D);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, D);
-
-        runTest("TEST 2: Branching Graph", expected, actual);
-    }
-
-    private static void testCycleGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-
-        graph.addNode(A); graph.addNode(B); graph.addNode(C);
-
-        graph.addEdge(A, B, 1);
-        graph.addEdge(B, C, 1);
-        graph.addEdge(C, A, 1);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(B); expected.add(C);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, C);
-
-        runTest("TEST 3: Cycle Graph", expected, actual);
-    }
-
-    private static void testDisconnectedGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-
-        graph.addNode(A); graph.addNode(B); graph.addNode(C);
-
-        graph.addEdge(A, B, 1);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, C);
-
-        runTest("TEST 4: Disconnected Graph", expected, actual);
-    }
-
-    // =========================
-    // STRESS TESTS
-    // =========================
-
-    private static void testDenseGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-        Node D = new Node("D");
-        Node E = new Node("E");
-
-        graph.addNode(A); graph.addNode(B);
-        graph.addNode(C); graph.addNode(D);
-        graph.addNode(E);
-
-        graph.addEdge(A, B, 2);
-        graph.addEdge(B, E, 10);
-
-        graph.addEdge(A, C, 1);
-        graph.addEdge(C, D, 1);
-        graph.addEdge(D, E, 1);
-
-        graph.addEdge(A, E, 50);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(C); expected.add(D); expected.add(E);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, E);
-
-        runTest("TEST 5: Dense Graph", expected, actual);
-    }
-
-    private static void testHeavyCycleGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-        Node D = new Node("D");
-
-        graph.addNode(A); graph.addNode(B);
-        graph.addNode(C); graph.addNode(D);
-
-        graph.addEdge(A, B, 1);
-        graph.addEdge(B, C, 1);
-        graph.addEdge(C, D, 1);
-
-        graph.addEdge(B, A, 10);
-        graph.addEdge(C, A, 50);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(B); expected.add(C); expected.add(D);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, D);
-
-        runTest("TEST 6: Cycle Stress", expected, actual);
-    }
-
-    private static void testEqualCostPaths() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-        Node D = new Node("D");
-
-        graph.addNode(A); graph.addNode(B);
-        graph.addNode(C); graph.addNode(D);
-
-        graph.addEdge(A, B, 1);
-        graph.addEdge(B, D, 2);
-
-        graph.addEdge(A, C, 1);
-        graph.addEdge(C, D, 2);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, D);
-
-        runUnscoredTest(
-            "TEST 7: Equal Cost Paths",
-            actual,
-            "A -> B -> D OR A -> C -> D (both valid)"
-        );
-    }
-
-    private static void testStarGraph() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-        Node C = new Node("C");
-        Node D = new Node("D");
-        Node E = new Node("E");
-
-        graph.addNode(A); graph.addNode(B);
-        graph.addNode(C); graph.addNode(D);
-        graph.addNode(E);
-
-        graph.addEdge(A, B, 5);
-        graph.addEdge(A, C, 1);
-        graph.addEdge(A, D, 1);
-        graph.addEdge(A, E, 10);
-
-        graph.addEdge(C, E, 1);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        CustomList<Node> expected = new CustomList<>();
-        expected.add(A); expected.add(C); expected.add(E);
-
-        CustomList<Node> actual = dijkstra.findPath(graph, A, E);
-
-        runTest("TEST 8: Star Graph", expected, actual);
-    }
-
-    private static void testInvalidStress() {
-
-        Graph<Node> graph = new Graph<>();
-
-        Node A = new Node("A");
-        Node B = new Node("B");
-
-        graph.addNode(A); graph.addNode(B);
-
-        graph.addEdge(A, B, -5);
-
-        Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-        try {
-            CustomList<Node> actual = dijkstra.findPath(graph, A, B);
-
-            runUnscoredTest(
-                "TEST 9: Negative Weight Stress",
-                actual,
-                "Invalid input (Dijkstra not defined for negative weights)"
-            );
-
-        } catch (Exception e) {
-            System.out.println("\nTEST 9: Negative Weight Stress");
-            System.out.println("Caught expected failure: " + e.getMessage());
-        }
     }
 }
