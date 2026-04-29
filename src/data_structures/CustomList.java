@@ -29,19 +29,34 @@ public class CustomList<T> {
         }
         return data[index];
     }
+    
+    //more like r
+    public void set(int index, T value) {
+        if(index < 0 || index >= size) 
+        {
+            throw new IndexOutOfBoundsException("Invalid index: " + index);
+        }
+        data[index] = value;
+    }
 
     // REMOVE AT INDEX
-    public void removeAt(int index) {
-        if (index < 0 || index >= size) {
+    //update to return removed element
+    public T removeAt(int index) {
+        if(index < 0 || index >= size) 
+        {
             throw new IndexOutOfBoundsException("Invalid index: " + index);
         }
 
-        for (int i = index; i < size - 1; i++) {
+        T removed = data[index];
+
+        for(int i = index; i < size - 1; i++){
             data[i] = data[i + 1];
         }
 
         data[size - 1] = null;
         size--;
+
+        return removed;
     }
 
     // SIZE
