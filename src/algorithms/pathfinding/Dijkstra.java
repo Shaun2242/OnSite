@@ -1,12 +1,12 @@
 package algorithms.pathfinding;
 
+import data_structures.CustomList;
+import data_structures.CustomMap;
+import data_structures.CustomPriorityQueue;
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
-import graph.CustomPriorityQueue;
 
-import graph.CustomList;
-import graph.CustomMap;
 
 public class Dijkstra <T extends Node> implements IPathfindingAlgorithm<T>{
 

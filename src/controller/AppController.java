@@ -9,11 +9,11 @@ import ui.ImagePanel;
 import ui.MainWindow;
 import java.io.FileInputStream;
 
-import graph.CustomList;
+import data_structures.CustomList;
 import graph.Graph;
 import graph.Node;
 
-public class AppController {
+public class AppController{
 	
 	private MainWindow mainWindow;
 	private File loadedImage;
@@ -25,7 +25,7 @@ public class AppController {
 	private Image image;
 	
     private Graph<Node> graph;
-    private final PathfindingService pathService;
+    private final PathfindingService<Node> pathService;
     private final SimilarityService<Node> similarityService;
 	
 	//Modes
@@ -42,8 +42,9 @@ public class AppController {
 	
 	public AppController() {
 		
-        this.pathService = new PathfindingService();
-        this.similarityService = new SimilarityService();
+        this.pathService = new PathfindingService<>();
+        this.similarityService = new SimilarityService<>();
+        this.graph = new Graph<>();
 		
 	}
 	
@@ -150,7 +151,7 @@ public class AppController {
     }
 
  
-    public double runSimilarity(Graph g1, Graph g2) {
+    public double runSimilarity(Graph<Node> g1, Graph<Node> g2) {
         return similarityService.compare(g1, g2);
     }
     

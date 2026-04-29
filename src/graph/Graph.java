@@ -1,11 +1,14 @@
 package graph;
 
+import data_structures.CustomList;
+import data_structures.CustomMap;
+
 public class Graph <T extends Node> {
 
     private final CustomMap<T, CustomList<Edge<T>>> adjacencyList;
 
     public Graph() {
-        adjacencyList = new CustomMap<T, CustomList<Edge<T>>>();
+        adjacencyList = new CustomMap<>();
     }
 
     // ========================

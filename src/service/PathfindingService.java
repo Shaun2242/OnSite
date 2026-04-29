@@ -3,8 +3,8 @@ package service;
 import algorithms.pathfinding.AStar;
 import algorithms.pathfinding.Dijkstra;
 import algorithms.pathfinding.IPathfindingAlgorithm;
-import graph.CustomList;
-import graph.CustomMap;
+import data_structures.CustomList;
+import data_structures.CustomMap;
 import graph.Graph;
 import graph.Node;
 
