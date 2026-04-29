@@ -61,11 +61,7 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="lib/testing/jqwik-1.8.2.jar">
-		<attributes>
-			<attribute name="module" value="true"/>
-		</attributes>
-	</classpathentry>
 	<classpathentry kind="lib" path="lib/graphing/gs-core-2.0.jar"/>
+	<classpathentry kind="lib" path="lib/graphing/gs-ui-swing-2.0.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

@@ -1,34 +1,24 @@
 # === Java compiled output ===
 *.class
-bin/
-out/
-build/
 
-# Build directories
-dist/
+# Common build directories
+/bin/
+/out/
+/target/
 
-# Log file
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+
+# Logs
 *.log
 
-# === BlueJ ===
-*.ctxt
-
-# === Mobile Tools for Java ===
-.mtj.tmp/
-
-# === Archives ===
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# === IDEs ===
-.idea/
-.vscode/
-*.iml
-
-# JVM crash logs
-hs_err_pid*
-replay_pid*
+# OS junk
+.DS_Store
+Thumbs.db
