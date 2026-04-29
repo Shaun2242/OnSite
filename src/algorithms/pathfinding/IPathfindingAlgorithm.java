@@ -1,7 +1,8 @@
 package algorithms.pathfinding;
 
 
-import graph.CustomList;
+
+import data_structures.CustomList;
 import graph.Graph;
 import graph.Node;
 
