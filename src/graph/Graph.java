@@ -29,7 +29,7 @@ public class Graph <T extends Node> {
         CustomList<T> nodes = adjacencyList.keySet();
 
         for (int i = 0; i < nodes.size(); i++) {
-            Node n = nodes.get(i);
+            T n = nodes.get(i);
 
             CustomList<Edge<T>> edges = adjacencyList.get(n);
 
@@ -113,7 +113,7 @@ public class Graph <T extends Node> {
         CustomList<T> nodes = adjacencyList.keySet();
 
         for (int i = 0; i < nodes.size(); i++) {
-            Node node = nodes.get(i);
+            T node = nodes.get(i);
 
             System.out.print(node + " -> ");
 
