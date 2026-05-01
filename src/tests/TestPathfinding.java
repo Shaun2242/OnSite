@@ -3,6 +3,7 @@ package tests;
 import graph.Graph;
 import graph.Node;
 import data_structures.CustomList;
+import algorithms.pathfinding.AStar;
 import algorithms.pathfinding.Dijkstra;
 import tests.util.GraphVisualiser;
 
@@ -29,9 +30,19 @@ public class TestPathfinding {
         buildGraph();
 
         Dijkstra<Node> dijkstra = new Dijkstra<>();
-
-       
+        AStar<Node> astar = new AStar<>();
+  
         CustomList<Node> path = dijkstra.findPath(GRAPH, A, K);
+        
+        Node start = A;
+        Node goal = K;
+
+        PathfindingBenchmark<Node> benchmark = new PathfindingBenchmark<>(GRAPH, start, goal);
+
+        benchmark.runBenchmark(dijkstra, "Dijkstra",astar, "A*",
+                5,   // warm-up runs
+                20   // measured runs
+        );
 
         System.out.println("Single scenario path:");
         System.out.println(format(path));
