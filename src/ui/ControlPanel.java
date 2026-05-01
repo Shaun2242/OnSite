@@ -48,7 +48,7 @@ public class ControlPanel {
 	    Button endBtn = createButton("Select End");
 	    Button pathBtn = createButton("Find Path");
 
-	    Button toggleGraphBtn = createButton("Toggle Graph");
+	    Button toggleGraphBtn = createButton("View Graph"); // @shaun this was changed from toggle to view 
 	    Button toggleHeatmapBtn = createButton("Toggle Heatmap");
 	    Button togglePathBtn = createButton("Toggle Path");
 
@@ -66,7 +66,7 @@ public class ControlPanel {
 	    pathBtn.setOnAction(e -> controller.runPathfinding('a', null, null));
 	    
 	    resetBtn.setOnAction(e -> controller.reset());
-	    toggleGraphBtn.setOnAction(e -> controller.toggleGraph());
+	    toggleGraphBtn.setOnAction(e -> controller.viewGraph());
 	    toggleHeatmapBtn.setOnAction(e -> controller.toggleHeatmap());
 	    togglePathBtn.setOnAction(e -> controller.togglePath());
 	    
