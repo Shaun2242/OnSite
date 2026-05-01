@@ -40,8 +40,8 @@ public class TestPathfinding {
         PathfindingBenchmark<Node> benchmark = new PathfindingBenchmark<>(GRAPH, start, goal);
 
         benchmark.runBenchmark(dijkstra, "Dijkstra",astar, "A*",
-                5,   // warm-up runs
-                20   // measured runs
+                10,   // warm-up runs
+                30   // measured runs
         );
 
         System.out.println("Single scenario path:");
