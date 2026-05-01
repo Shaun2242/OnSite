@@ -1,13 +1,17 @@
 package ui;
 
 import controller.AppController;
+import data_structures.CustomList;
+import graph.Edge;
+import graph.Graph;
+import graph.Node;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
 public class ImagePanel {
@@ -65,6 +69,59 @@ public class ImagePanel {
 	public void drawGraphPlaceholder() {
 	    gc.fillText("Graph Layer (placeholder)", 20, 80);
 	}
+	public void drawGraph(Graph<Node> graphData) {
+		if (graphData == null) {
+			drawGraphPlaceholder();
+			return;
+		}
+
+		CustomList<Node> nodes = graphData.getAllNodes();
+		if (nodes == null || nodes.size() == 0) {
+			return;
+		}
+
+		double canvasWidth = canvas.getWidth();
+		double canvasHeight = canvas.getHeight();
+		double maxX = 1.0;
+		double maxY = 1.0;
+
+		for (int i = 0; i < nodes.size(); i++) {
+			Node node = nodes.get(i);
+			maxX = Math.max(maxX, node.getX());
+			maxY = Math.max(maxY, node.getY());
+		}
+
+		double padding = 20.0;
+		double usableWidth = Math.max(1.0, canvasWidth - (padding * 2));
+		double usableHeight = Math.max(1.0, canvasHeight - (padding * 2));
+		double scale = Math.min(usableWidth / maxX, usableHeight / maxY);
+		double offsetX = padding;
+		double offsetY = padding;
+
+		gc.setStroke(Color.color(1.0, 0.35, 0.0, 0.30));
+		gc.setLineWidth(0.6);
+		for (int i = 0; i < nodes.size(); i++) {
+			Node source = nodes.get(i);
+			double sourceX = offsetX + (source.getX() * scale);
+			double sourceY = offsetY + (source.getY() * scale);
+
+			CustomList<Edge<Node>> edges = graphData.getEdges(source);
+			for (int j = 0; j < edges.size(); j++) {
+				Node target = edges.get(j).getTarget();
+				double targetX = offsetX + target.getX() * scale;
+				double targetY = offsetY + target.getY() * scale;
+				gc.strokeLine(sourceX, sourceY, targetX, targetY);
+			}
+		}
+
+		gc.setFill(Color.RED);
+		for (int i = 0; i < nodes.size(); i++) {
+			Node node = nodes.get(i);
+			double mappedX = offsetX + node.getX() * scale;
+			double mappedY = offsetY + node.getY() * scale;
+			gc.fillOval(mappedX, mappedY, 1.2, 1.2);
+		}
+	}
 
 	public void drawHeatmapPlaceholder() {
 	    gc.fillText("Heatmap Layer (placeholder)", 20, 110);
@@ -96,18 +153,19 @@ public class ImagePanel {
 	    redraw();
 	}
 
-
-	public void redraw() {
-		// TODO Auto-generated method stub
-	    clearCanvas();
-
-	    if (currentImage != null) {
-	        drawImage();
-	    } else {
+	public void drawImageOnly() {
+		clearCanvas();
+		if (currentImage != null) {
+			drawImage();
+		} else {
 	    	gc.setFont(new Font("Arial",16));
 	        gc.fillText("Canvas Ready - No Image Loaded", 20, 30);
-	    }
-		
+		}
+	}
+
+
+	public void redraw() {
+		drawImageOnly();
 	}
 
 
