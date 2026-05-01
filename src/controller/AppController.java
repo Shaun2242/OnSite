@@ -1,17 +1,19 @@
 package controller;
 
 import java.io.File;
+import java.awt.image.BufferedImage;
 
 import javafx.scene.image.Image;
 import service.PathfindingService;
 import service.SimilarityService;
 import ui.ImagePanel;
 import ui.MainWindow;
-import java.io.FileInputStream;
 
 import data_structures.CustomList;
 import graph.Graph;
 import graph.Node;
+import image.ImageGraphBuilder;
+import image.ImageLoader;
 
 public class AppController{
 	
@@ -27,6 +29,8 @@ public class AppController{
     private Graph<Node> graph;
     private final PathfindingService<Node> pathService;
     private final SimilarityService<Node> similarityService;
+    private final ImageLoader imageLoader;
+    private final ImageGraphBuilder imageGraphBuilder;
 	
 	//Modes
 	private enum Mode{
@@ -44,6 +48,8 @@ public class AppController{
 		
         this.pathService = new PathfindingService<>();
         this.similarityService = new SimilarityService<>();
+        this.imageLoader = new ImageLoader();
+        this.imageGraphBuilder = new ImageGraphBuilder();
         this.graph = new Graph<>();
 		
 	}
@@ -107,8 +113,10 @@ public class AppController{
 		
 	    try {
 	        loadedImage = file;
+	        graph = null;
+	        showGraph = false;
 
-	        image = new Image(new FileInputStream(file), 0, 0, true, true);
+	        image = new Image(file.toURI().toString(), false);
 
 	        updateStatus("Image loaded: " + file.getName());
 
@@ -129,8 +137,23 @@ public class AppController{
 	}
 
 	public void generateGraph() {
-		// TODO Auto-generated method stub
-		System.out.println("Generate Graph clicked");
+		if (loadedImage == null) {
+			updateStatus("Please upload an image before generating a graph");
+			return;
+		}
+
+		try {
+			BufferedImage bufferedImage = imageLoader.loadImage(loadedImage.getAbsolutePath());
+			graph = imageGraphBuilder.buildGraph(bufferedImage);
+			updateStatus("Graph generated successfully from image");
+
+			if (showGraph && imagePanel != null) {
+				redraw();
+			}
+		} catch (Exception e) {
+			updateStatus("Failed to generate graph: " + e.getMessage());
+			e.printStackTrace();
+		}
 	}
 
 	public void enableStartSelection() {
@@ -176,10 +199,26 @@ public class AppController{
 		}
 	}
 	
-	public void toggleGraph() {
-		showGraph = !showGraph;
-		updateStatus("Graph Layer: " + (showGraph? "ON" : "OFF"));
+	public void viewGraph() {
+		if (loadedImage == null) {
+			updateStatus("Please upload an image first");
+			return;
+		}
+
+		if (graph == null) {
+			generateGraph();
+			if (graph == null) {
+				return;
+			}
+		}
+
+		showGraph = true;
+		updateStatus("Graph View ON");
 		redraw();
+	}
+
+	public void toggleGraph() {
+		viewGraph();
 	}
 	
 	public void toggleHeatmap() {
@@ -202,12 +241,14 @@ public class AppController{
 		
 		imagePanel.clearCanvas();
 		
-		//base layer
-		imagePanel.setImage(image);
-		
-		//conditional layers
 		if(showGraph) {
-			imagePanel.drawGraphPlaceholder();
+			if (graph != null) {
+				imagePanel.drawGraph(graph);
+			} else {
+				imagePanel.drawGraphPlaceholder();
+			}
+		} else {
+			imagePanel.drawImageOnly();
 		}
 		
 	    if (showHeatmap) {
