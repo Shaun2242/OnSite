@@ -31,21 +31,15 @@ public class TestPathfinding {
 
         Dijkstra<Node> dijkstra = new Dijkstra<>();
         AStar<Node> astar = new AStar<>();
-
-       
+  
         CustomList<Node> path = dijkstra.findPath(GRAPH, A, K);
         
         Node start = A;
         Node goal = K;
 
-        
+        PathfindingBenchmark<Node> benchmark = new PathfindingBenchmark<>(GRAPH, start, goal);
 
-        PathfindingBenchmark<Node> benchmark =
-                new PathfindingBenchmark<>(GRAPH, start, goal);
-
-        benchmark.runBenchmark(
-                dijkstra, "Dijkstra",
-                astar, "A*",
+        benchmark.runBenchmark(dijkstra, "Dijkstra",astar, "A*",
                 5,   // warm-up runs
                 20   // measured runs
         );
