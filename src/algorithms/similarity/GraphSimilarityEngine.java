@@ -50,6 +50,10 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
 
         return map;
     }
+    
+    private String positionKey(Node node) {
+        return (int) node.getX() + "_" + (int) node.getY();
+    }
 	
     @SuppressWarnings("unused")
     private double edgeWeightSimilarity(double w1, double w2) {
