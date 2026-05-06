@@ -33,12 +33,7 @@ echo.
 REM ===============================
 REM CHECK JAVA VERSION
 REM ===============================
-echo Checking Java installation...
-java -version
-IF %ERRORLEVEL% NEQ 0 (
-    set ERRMSG=Java is not installed or not added to PATH
-    GOTO ERROR
-)
+
 
 echo.
 echo JavaFX Config:
