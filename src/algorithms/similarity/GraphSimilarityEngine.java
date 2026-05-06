@@ -8,6 +8,7 @@ import graph.Edge;
 
 public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T> {
 
+	//awaiting tests...
     @Override
     public double compare(Graph<T> g1, Graph<T> g2) {
 
