@@ -20,7 +20,7 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
         CustomList<T> nodes1 = g1.getAllNodes();
         CustomList<T> nodes2 = g2.getAllNodes();
 
-        // Map nodes by spatial position (CRITICAL for your system)
+        //Map nodes by spatial position
         CustomMap<String, T> map1 = buildPositionMap(nodes1);
         CustomMap<String, T> map2 = buildPositionMap(nodes2);
 
@@ -28,10 +28,82 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
         double edgeSimilarityTotal = 0.0;
         int edgeComparisons = 0;
         
-        
-        
-        
-		return 0;
+        CustomList<String> keys1 = map1.keySet();
+
+        for(int i = 0; i < keys1.size(); i++) {
+
+            String key = keys1.get(i);
+
+            T node1 = map1.get(key);
+            T node2 = map2.get(key);
+
+            if(node2 == null) {
+                continue;
+            }
+
+            commonNodes++;
+
+            CustomList<T> neighbors1 = g1.getNeighbors(node1);
+            CustomList<T> neighbors2 = g2.getNeighbors(node2);
+
+            CustomMap<String, T> neighborMap2 = buildPositionMap(neighbors2);
+
+            for(int j = 0; j < neighbors1.size(); j++) 
+            {
+
+                T neigh1 = neighbors1.get(j);
+                String neighKey = positionKey(neigh1);
+
+                T neigh2 = neighborMap2.get(neighKey);
+
+                if(neigh2 != null) 
+                {
+
+                    double w1 = g1.getEdgeWeight(node1, neigh1);
+                    double w2 = g2.getEdgeWeight(node2, neigh2);
+
+                    double edgeSim = edgeWeightSimilarity(w1, w2);
+
+                    edgeSimilarityTotal = edgeSimilarityTotal + edgeSim;
+                    edgeComparisons = edgeComparisons + 1;
+                }
+            }
+        }
+
+        //Node similarity--
+        int totalNodes = nodes1.size();
+
+        if(nodes2.size() > totalNodes){
+            totalNodes = nodes2.size();
+        }
+
+        double nodeScore;
+
+        if(totalNodes == 0){
+        	
+            nodeScore = 0;
+            
+        }else{
+        	
+            nodeScore = (double) commonNodes / totalNodes;
+        }
+
+        //Edge similarity---
+        double edgeScore;
+
+        if(edgeComparisons == 0){
+        	
+            edgeScore = 0;
+            
+        }else{
+        	
+            edgeScore = edgeSimilarityTotal / edgeComparisons;
+        }
+
+        //Final score---
+        double finalScore = (0.6 * nodeScore) + (0.4 * edgeScore);
+        double percentage = finalScore * 100;
+        return percentage;
 	}
 	
 	//helpers--
