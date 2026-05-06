@@ -17,8 +17,8 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
             throw new IllegalArgumentException("Graphs cannot be null");
         }
         
-        CustomList<T> nodes1 = g1.getNodes();
-        CustomList<T> nodes2 = g2.getNodes();
+        CustomList<T> nodes1 = g1.getAllNodes();
+        CustomList<T> nodes2 = g2.getAllNodes();
 
         // Map nodes by spatial position (CRITICAL for your system)
         CustomMap<String, T> map1 = buildPositionMap(nodes1);
