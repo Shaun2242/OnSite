@@ -34,7 +34,23 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
 		return 0;
 	}
 	
-	//helper
+	//helpers--
+	
+    private CustomMap<String, T> buildPositionMap(CustomList<T> nodes) {
+
+        CustomMap<String, T> map = new CustomMap<>();
+
+        for(int i = 0; i < nodes.size(); i++){
+
+            T node = nodes.get(i);
+            String key = positionKey(node);
+
+            map.put(key, node);
+        }
+
+        return map;
+    }
+	
     @SuppressWarnings("unused")
     private double edgeWeightSimilarity(double w1, double w2) {
 
