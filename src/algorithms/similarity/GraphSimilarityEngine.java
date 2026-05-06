@@ -36,9 +36,19 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
 	
 	//helper
     @SuppressWarnings("unused")
-	private double edgeWeightSimilarity(double w1, double w2) {
-        double epsilon = 1e-6;
-        return 1.0 - (Math.abs(w1 - w2) / (Math.max(w1, w2) + epsilon));
+    private double edgeWeightSimilarity(double w1, double w2) {
+
+        double difference = Math.abs(w1 - w2);
+        double max = w1;
+
+        if(w2 > max){
+            max = w2;
+        }
+
+        double epsilon = 0.000001;
+        double result = 1.0 - (difference / (max + epsilon));
+
+        return result;
     }
 
 }
