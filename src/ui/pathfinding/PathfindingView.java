@@ -108,6 +108,10 @@ public class PathfindingView {
 	public void drawStartPoint(double x, double y) {
 	    imagePanel.drawStartPoint(x, y);
 	}
+
+	public void drawPath(CustomList<Node> path) {
+	    imagePanel.drawPath(path);
+	}
 	
 	
 }
