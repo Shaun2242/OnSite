@@ -57,7 +57,6 @@ public class PathfindingView {
         // =========================
         // PANELS (COMPOSITION ONLY)
         // =========================
-        imagePanel = new ImagePanel();
         controlPanel = new PathFindingControlPanel(controller);
 
         // =========================
@@ -108,30 +107,6 @@ public class PathfindingView {
 
 	public void drawStartPoint(double x, double y) {
 	    imagePanel.drawStartPoint(x, y);
-	}
-	
-	public void disableStartButton(boolean disabled) {
-	    controlPanel.setStartButtonDisabled(disabled);
-	}
-	
-	public void setEndButtonEnabled(boolean enabled) {
-	    controlPanel.setEndButtonDisabled(!enabled);
-	}
-	
-	public void setFindPathButtonEnabled(boolean enabled) {
-	    controlPanel.setFindPathButtonDisabled(!enabled);
-	}
-	
-	public void setStartButtonDisabled(boolean disabled) {
-	    controlPanel.setStartButtonDisabled(disabled);
-	}
-	
-	public void setEndButtonDisabled(boolean disabled) {
-	    controlPanel.setEndButtonDisabled(disabled);
-	}
-	
-	public void setFindPathButtonDisabled(boolean disabled) {
-	    controlPanel.setFindPathButtonDisabled(disabled);
 	}
 	
 	

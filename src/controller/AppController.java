@@ -218,23 +218,23 @@ public class AppController {
     // -------------------- Interaction Modes --------------------
 
     public void enableStartSelection() {
+
+        if (loadedImage == null) {
+            updateStatus("Please upload an image before selecting start point");
+            return;
+        }
+    	
         if (startSelected) {
             updateStatus("Start point already selected");
             return;
         }
 
         currentMode = Mode.START;
-
-        if (pathFindingView != null) {
-            pathFindingView.setStartButtonDisabled(true);
-            pathFindingView.setEndButtonDisabled(false);
-            pathFindingView.setFindPathButtonDisabled(true);
-        }
-
-        updateStatus("Start selection enabled");
+        updateStatus("Click on canvas to set START point");
     }
     
     public void enableEndSelection() {
+
         if (!startSelected) {
             updateStatus("Select start point first");
             return;
@@ -246,15 +246,27 @@ public class AppController {
         }
 
         currentMode = Mode.END;
-        updateStatus("End selection enabled");
+        updateStatus("Click on canvas to set END point");
     }
 
     // -------------------- Canvas Click Handling --------------------
 
     public void handleCanvasClick(double x, double y) {
+    	 System.out.println("CLICK RECEIVED: " + x + "," + y);
         switch (currentMode) {
-                
+
+            // =========================
+            // START POINT SELECTION
+            // =========================
             case START:
+
+                // already locked → ignore further clicks
+                if (startSelected) {
+                    updateStatus("Start point already selected");
+                    currentMode = Mode.NONE;
+                    return;
+                }
+
                 startX = x;
                 startY = y;
                 startSelected = true;
@@ -263,13 +275,30 @@ public class AppController {
 
                 if (pathFindingView != null) {
                     pathFindingView.drawStartPoint(x, y);
-                    pathFindingView.setEndButtonDisabled(false);
                 }
 
                 currentMode = Mode.NONE;
-                break;    
+                break;
 
+            // =========================
+            // END POINT SELECTION
+            // =========================
             case END:
+
+                // must have start first
+                if (!startSelected) {
+                    updateStatus("Select start point first");
+                    currentMode = Mode.NONE;
+                    return;
+                }
+
+                // already locked → ignore further clicks
+                if (endSelected) {
+                    updateStatus("End point already selected");
+                    currentMode = Mode.NONE;
+                    return;
+                }
+
                 endX = x;
                 endY = y;
                 endSelected = true;
@@ -280,14 +309,14 @@ public class AppController {
                     pathFindingView.drawEndPoint(x, y);
                 }
 
-                if (startSelected && endSelected) {
-                    pathFindingView.setFindPathButtonDisabled(false);
-                }
-
                 currentMode = Mode.NONE;
                 break;
 
+            // =========================
+            // DEFAULT (NO ACTIVE MODE)
+            // =========================
             default:
+                updateStatus("Select Start or End mode first");
                 break;
         }
     }
@@ -301,27 +330,39 @@ public class AppController {
     // -------------------- Reset --------------------
 
     public void resetPathfinding() {
-        currentMode = Mode.NONE;
 
-        startX = startY = 0;
-        endX = endY = 0;
+        // =========================
+        // RESET STATE FLAGS
+        // =========================
+        currentMode = Mode.NONE;
 
         startSelected = false;
         endSelected = false;
 
+        // =========================
+        // RESET COORDINATES
+        // =========================
+        startX = 0;
+        startY = 0;
+
+        endX = 0;
+        endY = 0;
+
+        // =========================
+        // RESET GRAPH + IMAGE STATE
+        // =========================
         graph = null;
         image = null;
         loadedImage = null;
 
+        // =========================
+        // RESET VIEW (VISUAL ONLY)
+        // =========================
         if (pathFindingView != null) {
             pathFindingView.resetCanvas();
-
-            pathFindingView.setStartButtonDisabled(false);
-            pathFindingView.setEndButtonDisabled(true);
-            pathFindingView.setFindPathButtonDisabled(true);
         }
 
-        updateStatus("Pathfinding reset");
+        updateStatus("Pathfinding reset completed");
     }
     // =========================================================
     // 🔴 SIMILARITY LOGIC
@@ -411,8 +452,23 @@ public class AppController {
     
     public void runPathfindingAction() {
 
-        if (!startSelected || !endSelected) {
-            updateStatus("Please select both start and end points");
+        if (!startSelected) {
+            updateStatus("Start point not selected");
+            return;
+        }
+
+        if (!endSelected) {
+            updateStatus("End point not selected");
+            return;
+        }
+
+        if (startX == 0 && startY == 0) {
+            updateStatus("Invalid start coordinates");
+            return;
+        }
+
+        if (endX == 0 && endY == 0) {
+            updateStatus("Invalid end coordinates");
             return;
         }
 
@@ -421,10 +477,9 @@ public class AppController {
             return;
         }
 
-        // For now, nodes are not mapped yet (coordinates only)
         runPathfinding('a', null, null);
 
-        updateStatus("Path calculated");
+        updateStatus("Path calculated successfully");
     }
     
     

@@ -46,9 +46,6 @@ public class PathFindingControlPanel {
         viewGraphBtn = createButton("View Graph");
         resetBtn = createButton("Reset");
         
-        findPathBtn.setDisable(true);
-        selectEndBtn.setDisable(true);
-
         root.setStyle(
             "-fx-background-color: #34495e;" +
             "-fx-padding: 15;"
@@ -155,32 +152,6 @@ public class PathFindingControlPanel {
         resetBtn.setOnAction(e -> controller.resetPathfinding());
     }
     
-    public void setStartButtonDisabled(boolean disabled) {
-        selectStartBtn.setDisable(disabled);
-
-        selectStartBtn.setStyle(disabled
-            ? disabledStyle()
-            : defaultStyle()
-        );
-    }
-    
-    public void setEndButtonDisabled(boolean disabled) {
-        selectEndBtn.setDisable(disabled);
-
-        selectEndBtn.setStyle(disabled
-            ? disabledStyle()
-            : defaultStyle()
-        );
-    }
-    
-    public void setFindPathButtonDisabled(boolean disabled) {
-        findPathBtn.setDisable(disabled);
-
-        findPathBtn.setStyle(disabled
-            ? disabledStyle()
-            : defaultStyle()
-        );
-    }
     
     private String defaultButtonStyle() {
         return "-fx-background-color: #1abc9c;" +
