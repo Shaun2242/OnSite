@@ -1,4 +1,4 @@
-package image;
+Lpackage image;
 
 import java.awt.image.BufferedImage;
 
@@ -153,10 +153,16 @@ public class ImageGraphBuilder {
 
                     Node neighborNode = nodeGrid[neighborX][neighborY];
 
-                    // Avoid adding a duplicate edge if one was already created from the other direction
+                    // Avoid duplicate edge in the same direction.
                     if (!edgeExists(graph, currentNode, neighborNode)) {
                         double weight = calculateEdgeWeight(currentNode, neighborNode, image);
                         graph.addEdge(currentNode, neighborNode, weight);
+                    }
+
+                    // Ensure reverse direction exists so pathfinding can move both ways.
+                    if (!edgeExists(graph, neighborNode, currentNode)) {
+                        double weight = calculateEdgeWeight(neighborNode, currentNode, image);
+                        graph.addEdge(neighborNode, currentNode, weight);
                     }
                 }
             }

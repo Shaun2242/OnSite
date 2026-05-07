@@ -28,7 +28,6 @@ public class SimilarityControlPanel {
     public SimilarityControlPanel(AppController controller) {
         this.controller = controller;
         build();
-        bindActions();
     }
 
     private void build() {
@@ -157,9 +156,7 @@ public class SimilarityControlPanel {
         generateGraphsBtn.setOnAction(e -> controller.generateSimilarityGraphs());
         viewGraphsBtn.setOnAction(e -> controller.viewSimilarityGraphs());
 
-        runSimilarityBtn.setOnAction(e ->
-            System.out.println("Similarity execution placeholder")
-        );
+        runSimilarityBtn.setOnAction(e -> controller.runSimilarityAction());
 
         resetBtn.setOnAction(e -> controller.resetSimilarity());
     }

@@ -143,7 +143,7 @@ public class PathFindingControlPanel {
 
         selectEndBtn.setOnAction(e -> controller.enableEndSelection());
 
-        findPathBtn.setOnAction(e -> controller.runPathfinding('a', null, null));
+        findPathBtn.setOnAction(e -> controller.runPathfindingAction());
 
         generateGraphBtn.setOnAction(e -> controller.generateGraph());
         

@@ -139,6 +139,40 @@ public class ImagePanel {
         gc.setFill(Color.RED);
         gc.fillOval(x - 3, y - 3, 10, 10);
     }
+
+    public void drawPath(CustomList<Node> path) {
+        redraw();
+
+        if (path == null || path.size() < 2 || currentImage == null) {
+            return;
+        }
+
+        double cw = canvas.getWidth();
+        double ch = canvas.getHeight();
+        double iw = currentImage.getWidth();
+        double ih = currentImage.getHeight();
+
+        double scale = Math.min(cw / iw, ch / ih);
+        double dw = iw * scale;
+        double dh = ih * scale;
+        double offsetX = (cw - dw) / 2.0;
+        double offsetY = (ch - dh) / 2.0;
+
+        gc.setStroke(Color.DODGERBLUE);
+        gc.setLineWidth(5.2);
+
+        for (int i = 0; i < path.size() - 1; i++) {
+            Node a = path.get(i);
+            Node b = path.get(i + 1);
+
+            double ax = offsetX + (a.getX() * scale);
+            double ay = offsetY + (a.getY() * scale);
+            double bx = offsetX + (b.getX() * scale);
+            double by = offsetY + (b.getY() * scale);
+
+            gc.strokeLine(ax, ay, bx, by);
+        }
+    }
     
     public void drawGraphPlaceholder() {
         gc.setFill(Color.GRAY);

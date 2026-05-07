@@ -462,24 +462,34 @@ public class AppController {
             return;
         }
 
-        if (startX == 0 && startY == 0) {
-            updateStatus("Invalid start coordinates");
-            return;
-        }
-
-        if (endX == 0 && endY == 0) {
-            updateStatus("Invalid end coordinates");
-            return;
-        }
-
         if (graph == null) {
             updateStatus("Graph not generated");
             return;
         }
 
-        runPathfinding('a', null, null);
+        Node startNode = findClosestNodeForCanvasPoint(startX, startY);
+        Node endNode = findClosestNodeForCanvasPoint(endX, endY);
 
-        updateStatus("Path calculated successfully");
+        if (startNode == null || endNode == null) {
+            updateStatus("Could not map selected points to graph nodes");
+            return;
+        }
+
+        CustomList<Node> path = runPathfinding('A', startNode, endNode);
+
+        if (path == null || path.size() == 0) {
+            updateStatus("No valid path found between selected points");
+            if (pathFindingView != null) {
+                pathFindingView.drawPath(path);
+            }
+            return;
+        }
+
+        if (pathFindingView != null) {
+            pathFindingView.drawPath(path);
+        }
+
+        updateStatus("Path calculated successfully (" + path.size() + " nodes)");
     }
     
     
@@ -539,6 +549,62 @@ public class AppController {
         }
 
         updateStatus("Similarity graphs rendered");
+    }
+
+    public void runSimilarityAction() {
+
+        if (similarityGraph1 == null || similarityGraph2 == null) {
+            updateStatus("Generate both similarity graphs first");
+            return;
+        }
+
+        double similarity = runSimilarity(similarityGraph1, similarityGraph2);
+        updateStatus(String.format("Similarity score: %.3f", similarity));
+    }
+
+    private Node findClosestNodeForCanvasPoint(double canvasX, double canvasY) {
+        if (graph == null || image == null) {
+            return null;
+        }
+
+        double canvasWidth = 700.0;
+        double canvasHeight = 500.0;
+        double imageWidth = image.getWidth();
+        double imageHeight = image.getHeight();
+
+        if (imageWidth <= 0 || imageHeight <= 0) {
+            return null;
+        }
+
+        double scale = Math.min(canvasWidth / imageWidth, canvasHeight / imageHeight);
+        double drawnWidth = imageWidth * scale;
+        double drawnHeight = imageHeight * scale;
+        double offsetX = (canvasWidth - drawnWidth) / 2.0;
+        double offsetY = (canvasHeight - drawnHeight) / 2.0;
+
+        double imageX = (canvasX - offsetX) / scale;
+        double imageY = (canvasY - offsetY) / scale;
+
+        if (imageX < 0 || imageY < 0 || imageX > imageWidth || imageY > imageHeight) {
+            return null;
+        }
+
+        CustomList<Node> nodes = graph.getAllNodes();
+        Node best = null;
+        double bestDistance = Double.MAX_VALUE;
+
+        for (int i = 0; i < nodes.size(); i++) {
+            Node node = nodes.get(i);
+            double dx = node.getX() - imageX;
+            double dy = node.getY() - imageY;
+            double distSq = dx * dx + dy * dy;
+            if (distSq < bestDistance) {
+                bestDistance = distSq;
+                best = node;
+            }
+        }
+
+        return best;
     }
     
     
