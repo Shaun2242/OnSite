@@ -85,13 +85,13 @@ public class ImagePanel {
        
         // draw START marker
         if (startX != -1 && startY != -1) {
-            gc.setFill(Color.RED);
+            gc.setFill(Color.GREEN);
             gc.fillOval(startX - 3, startY - 3, 6, 6);
         }
 
         // draw END marker
         if (endX != -1 && endY != -1) {
-            gc.setFill(Color.BLUE);
+            gc.setFill(Color.RED);
             gc.fillOval(endX - 3, endY - 3, 6, 6);
         }
     }
@@ -128,16 +128,16 @@ public class ImagePanel {
         this.startX = x;
         this.startY = y;
 
-        gc.setFill(Color.RED);
-        gc.fillOval(x - 3, y - 3, 6, 6);
+        gc.setFill(Color.GREEN);
+        gc.fillOval(x - 3, y - 3, 10, 10);
     }
     
     public void drawEndPoint(double x, double y) {
         this.endX = x;
         this.endY = y;
 
-        gc.setFill(Color.BLUE);
-        gc.fillOval(x - 3, y - 3, 6, 6);
+        gc.setFill(Color.RED);
+        gc.fillOval(x - 3, y - 3, 10, 10);
     }
     
     public void drawGraphPlaceholder() {
