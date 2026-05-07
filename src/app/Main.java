@@ -23,7 +23,7 @@ public class Main extends Application{
 	    // 3. Inject main window into controller
 	    controller.setMainWindow(mainWindow);
 
-	    // 4. IMPORTANT: Load Home screen first
+	    // 4. Load Home screen first
 	    controller.showHome();
 
 	    // 5. Create scene

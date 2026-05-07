@@ -16,56 +16,58 @@ import graph.Node;
 import image.ImageGraphBuilder;
 import image.ImageLoader;
 
+/**
+ * Core application controller responsible for managing:
+ * - Navigation between views
+ * - Pathfinding workflow
+ * - Image similarity workflow
+ * - Graph generation from images
+ *
+ * Acts as the central bridge between UI and backend services.
+ */
 public class AppController {
 
-    // =========================================================
-    // 🔵 CORE APP STATE
-    // =========================================================
+	private MainWindow mainWindow;
 
-    private MainWindow mainWindow;
+	private File loadedImage;
+	private File similarityImageFile1;
+	private File similarityImageFile2;
 
-    private File loadedImage;
-    private File similarityImageFile1;
-    private File similarityImageFile2;
+	private Image image;
+	private Image image1;
+	private Image image2;
 
-    private boolean showGraph = false;
-    private boolean showPath = false;
+	private Graph<Node> graph;
+	private Graph<Node> similarityGraph1;
+	private Graph<Node> similarityGraph2;
 
-    private Image image;
-    private Image image1;
-    private Image image2;
+	private final PathfindingService<Node> pathService;
+	private final SimilarityService<Node> similarityService;
+	private final ImageLoader imageLoader;
+	private final ImageGraphBuilder imageGraphBuilder;
 
-    private Graph<Node> graph;
-    private Graph<Node> similarityGraph1;
-    private Graph<Node> similarityGraph2;
+	private SimilarityView similarityView;
+	private PathfindingView pathFindingView;
 
-    private final PathfindingService<Node> pathService;
-    private final SimilarityService<Node> similarityService;
-    private final ImageLoader imageLoader;
-    private final ImageGraphBuilder imageGraphBuilder;
-    
+	private enum Mode {
+	    NONE,
+	    START,
+	    END
+	}
 
-    private SimilarityView similarityView;
-    private PathfindingView pathFindingView;
-    
-    private enum Mode {
-        NONE,
-        START,
-        END
-    }
+	private Mode currentMode = Mode.NONE;
 
-    private Mode currentMode = Mode.NONE;
+	private double startX, startY;
+	private double endX, endY;
 
-    private double startX, startY;
-    private double endX, endY;
-    
-    private boolean startSelected = false;
-    private boolean endSelected = false;
+	private boolean startSelected = false;
+	private boolean endSelected = false;
 
-    // =========================================================
-    // ⚙️ CONSTRUCTOR (INITIALIZATION)
-    // =========================================================
+  
 
+    /**
+     * Initializes controller services and graph structure.
+     */
     public AppController() {
         this.pathService = new PathfindingService<>();
         this.similarityService = new SimilarityService<>();
@@ -74,14 +76,20 @@ public class AppController {
         this.graph = new Graph<>();
     }
 
-    // =========================================================
-    // 🔵 SHARED CONTROLLER LOGIC
-    // =========================================================
-
+    /**
+     * Sets the main application window reference.
+     *
+     * @param mainWindow primary UI container
+     */
     public void setMainWindow(MainWindow mainWindow) {
         this.mainWindow = mainWindow;
     }
 
+    /**
+     * Updates the status bar and console output.
+     *
+     * @param message status message to display
+     */
     private void updateStatus(String message) {
         if (mainWindow != null) {
             mainWindow.updateStatus(message);
@@ -89,10 +97,9 @@ public class AppController {
         System.out.println(message);
     }
 
-    // =========================================================
-    // 🧭 NAVIGATION
-    // =========================================================
-
+    /**
+     * Navigates to the home view.
+     */
     public void showHome() {
         if (mainWindow == null) return;
 
@@ -101,9 +108,13 @@ public class AppController {
         HomeView homeView = new HomeView(this);
         mainWindow.setCenterView(homeView.getView());
 
-        updateStatus("Home");
+        mainWindow.updateBreadcrumb("Home");
+        mainWindow.updateStatus("Home");
     }
 
+    /**
+     * Navigates to the pathfinding view.
+     */
     public void showPathfinding() {
         if (mainWindow == null) return;
 
@@ -112,9 +123,13 @@ public class AppController {
         pathFindingView = new PathfindingView(this);
         mainWindow.setCenterView(pathFindingView.getView());
 
-        updateStatus("Pathfinding Mode");
+        mainWindow.updateBreadcrumb("Home", "Pathfinding");
+        mainWindow.updateStatus("Pathfinding Mode");
     }
 
+    /**
+     * Navigates to the similarity view.
+     */
     public void showSimilarity() {
         if (mainWindow == null) return;
 
@@ -123,16 +138,15 @@ public class AppController {
         similarityView = new SimilarityView(this);
         mainWindow.setCenterView(similarityView.getView());
 
-        updateStatus("Similarity Mode");
+        mainWindow.updateBreadcrumb("Home", "Similarity");
+        mainWindow.updateStatus("Similarity Mode");
     }
 
-    // =========================================================
-    // 🟢 PATHFINDING LOGIC
-    // =========================================================
-
-
-    // -------------------- Image Handling --------------------
-
+    /**
+     * Uploads an image for pathfinding and resets previous graph.
+     *
+     * @param file selected image file
+     */
     public void uploadImage(File file) {
         if (file == null) {
             updateStatus("No Image selected");
@@ -156,12 +170,16 @@ public class AppController {
         }
     }
 
+    /**
+     * Placeholder upload method (future file chooser integration).
+     */
     public void uploadImage() {
         updateStatus("Upload triggered (waiting for file chooser)");
     }
 
-    // -------------------- Graph --------------------
-
+    /**
+     * Generates graph from loaded image.
+     */
     public void generateGraph() {
 
         if (loadedImage == null) {
@@ -178,8 +196,7 @@ public class AppController {
 
             updateStatus("Graph generated successfully from image");
 
-        } 
-        catch (Exception e) {
+        } catch (Exception e) {
 
             graph = null;
 
@@ -188,6 +205,9 @@ public class AppController {
         }
     }
 
+    /**
+     * Displays generated graph on UI.
+     */
     public void viewGraph() {
 
         if (loadedImage == null) {
@@ -206,8 +226,6 @@ public class AppController {
             return;
         }
 
-        showGraph = true;
-
         if (pathFindingView != null) {
             pathFindingView.renderGraph(graph);
         }
@@ -215,15 +233,16 @@ public class AppController {
         updateStatus("Graph ready for rendering");
     }
 
-    // -------------------- Interaction Modes --------------------
-
+    /**
+     * Enables selection of start point on canvas.
+     */
     public void enableStartSelection() {
 
         if (loadedImage == null) {
             updateStatus("Please upload an image before selecting start point");
             return;
         }
-    	
+
         if (startSelected) {
             updateStatus("Start point already selected");
             return;
@@ -232,7 +251,10 @@ public class AppController {
         currentMode = Mode.START;
         updateStatus("Click on canvas to set START point");
     }
-    
+
+    /**
+     * Enables selection of end point on canvas.
+     */
     public void enableEndSelection() {
 
         if (!startSelected) {
@@ -249,18 +271,18 @@ public class AppController {
         updateStatus("Click on canvas to set END point");
     }
 
-    // -------------------- Canvas Click Handling --------------------
-
+    /**
+     * Handles canvas click events for start/end selection.
+     *
+     * @param x clicked x coordinate
+     * @param y clicked y coordinate
+     */
     public void handleCanvasClick(double x, double y) {
-    	 System.out.println("CLICK RECEIVED: " + x + "," + y);
+
         switch (currentMode) {
 
-            // =========================
-            // START POINT SELECTION
-            // =========================
             case START:
 
-                // already locked → ignore further clicks
                 if (startSelected) {
                     updateStatus("Start point already selected");
                     currentMode = Mode.NONE;
@@ -280,19 +302,14 @@ public class AppController {
                 currentMode = Mode.NONE;
                 break;
 
-            // =========================
-            // END POINT SELECTION
-            // =========================
             case END:
 
-                // must have start first
                 if (!startSelected) {
                     updateStatus("Select start point first");
                     currentMode = Mode.NONE;
                     return;
                 }
 
-                // already locked → ignore further clicks
                 if (endSelected) {
                     updateStatus("End point already selected");
                     currentMode = Mode.NONE;
@@ -312,63 +329,58 @@ public class AppController {
                 currentMode = Mode.NONE;
                 break;
 
-            // =========================
-            // DEFAULT (NO ACTIVE MODE)
-            // =========================
             default:
                 updateStatus("Select Start or End mode first");
                 break;
         }
     }
 
-    // -------------------- Pathfinding Algorithm --------------------
-
+    /**
+     * Runs pathfinding algorithm between two nodes.
+     *
+     * @param type algorithm type
+     * @param start start node
+     * @param end end node
+     * @return computed path
+     */
     public CustomList<Node> runPathfinding(char type, Node start, Node end) {
         return pathService.find(type, graph, start, end);
     }
 
-    // -------------------- Reset --------------------
-
+    /**
+     * Resets all pathfinding state.
+     */
     public void resetPathfinding() {
 
-        // =========================
-        // RESET STATE FLAGS
-        // =========================
         currentMode = Mode.NONE;
 
         startSelected = false;
         endSelected = false;
 
-        // =========================
-        // RESET COORDINATES
-        // =========================
         startX = 0;
         startY = 0;
 
         endX = 0;
         endY = 0;
 
-        // =========================
-        // RESET GRAPH + IMAGE STATE
-        // =========================
         graph = null;
+
         image = null;
         loadedImage = null;
 
-        // =========================
-        // RESET VIEW (VISUAL ONLY)
-        // =========================
         if (pathFindingView != null) {
             pathFindingView.resetCanvas();
         }
 
         updateStatus("Pathfinding reset completed");
     }
-    // =========================================================
-    // 🔴 SIMILARITY LOGIC
-    // =========================================================
 
-    // -------------------- Image Handling --------------------
+    /**
+     * Uploads image for similarity comparison.
+     *
+     * @param index image slot (1 or 2)
+     * @param file selected file
+     */
     public void uploadImage(int index, File file) {
 
         if (file == null) {
@@ -386,15 +398,13 @@ public class AppController {
                 image1 = image;
 
                 updateStatus("Image 1 loaded: " + file.getName());
-            } 
-            else if (index == 2) {
+            } else if (index == 2) {
 
                 similarityImageFile2 = file;
                 image2 = image;
 
                 updateStatus("Image 2 loaded: " + file.getName());
-            } 
-            else {
+            } else {
 
                 updateStatus("Invalid image index");
                 return;
@@ -404,52 +414,93 @@ public class AppController {
                 similarityView.renderImages();
             }
 
-        } 
-        catch (Exception e) {
+        } catch (Exception e) {
 
             updateStatus("Failed to load image");
             e.printStackTrace();
         }
     }
 
-    // -------------------- Similarity Algorithm --------------------
-
+    /**
+     * Runs similarity comparison between two graphs.
+     *
+     * @param g1 first graph
+     * @param g2 second graph
+     * @return similarity score
+     */
     public double runSimilarity(Graph<Node> g1, Graph<Node> g2) {
         return similarityService.compare(g1, g2);
     }
 
-    // -------------------- State Access --------------------
-
+    /**
+     * Gets first similarity image.
+     *
+     * @return image 1
+     */
     public Image getImage1() {
         return image1;
     }
 
+    /**
+     * Gets second similarity image.
+     *
+     * @return image 2
+     */
     public Image getImage2() {
         return image2;
     }
 
+    /**
+     * Sets active similarity view reference.
+     *
+     * @param view similarity view
+     */
     public void setSimilarityView(SimilarityView view) {
         this.similarityView = view;
     }
 
-    // -------------------- Reset --------------------
-
+    /**
+     * Resets similarity workspace.
+     */
     public void resetSimilarity() {
-        updateStatus("Similarity reset");
+
+        image1 = null;
+        image2 = null;
+
+        similarityImageFile1 = null;
+        similarityImageFile2 = null;
+
+        similarityGraph1 = null;
+        similarityGraph2 = null;
+
+        if (similarityView != null) {
+            similarityView.resetView();
+        }
+
+        updateStatus("Similarity reset completed");
     }
 
-    // =========================================================
-    // 🧩 SHARED ACCESS
-    // =========================================================
-
+    /**
+     * Gets main graph.
+     *
+     * @return graph
+     */
     public Graph<Node> getGraph() {
         return graph;
     }
 
+    /**
+     * Gets loaded image.
+     *
+     * @return image
+     */
     public Image getImage() {
         return image;
     }
-    
+
+    /**
+     * Executes full pathfinding workflow.
+     */
     public void runPathfindingAction() {
 
         if (!startSelected) {
@@ -479,6 +530,7 @@ public class AppController {
 
         if (path == null || path.size() == 0) {
             updateStatus("No valid path found between selected points");
+
             if (pathFindingView != null) {
                 pathFindingView.drawPath(path);
             }
@@ -491,8 +543,10 @@ public class AppController {
 
         updateStatus("Path calculated successfully (" + path.size() + " nodes)");
     }
-    
-    
+
+    /**
+     * Generates similarity graphs for both images.
+     */
     public void generateSimilarityGraphs() {
 
         if (similarityImageFile1 == null) {
@@ -520,8 +574,8 @@ public class AppController {
                     imageGraphBuilder.buildGraph(bufferedImage2);
 
             updateStatus("Similarity graphs generated successfully");
-        }
-        catch (Exception e) {
+
+        } catch (Exception e) {
 
             similarityGraph1 = null;
             similarityGraph2 = null;
@@ -530,7 +584,10 @@ public class AppController {
             e.printStackTrace();
         }
     }
-    
+
+    /**
+     * Displays similarity graphs.
+     */
     public void viewSimilarityGraphs() {
 
         if (similarityGraph1 == null || similarityGraph2 == null) {
@@ -551,6 +608,9 @@ public class AppController {
         updateStatus("Similarity graphs rendered");
     }
 
+    /**
+     * Executes similarity calculation.
+     */
     public void runSimilarityAction() {
 
         if (similarityGraph1 == null || similarityGraph2 == null) {
@@ -562,6 +622,13 @@ public class AppController {
         updateStatus(String.format("Similarity score: %.3f", similarity));
     }
 
+    /**
+     * Finds nearest graph node to canvas click.
+     *
+     * @param canvasX x coordinate
+     * @param canvasY y coordinate
+     * @return closest node
+     */
     private Node findClosestNodeForCanvasPoint(double canvasX, double canvasY) {
         if (graph == null || image == null) {
             return null;
@@ -606,6 +673,4 @@ public class AppController {
 
         return best;
     }
-    
-    
 }

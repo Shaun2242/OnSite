@@ -1,24 +1,20 @@
 package ui.pathfinding;
 
-import graph.Edge;
-import graph.Graph;
 import graph.Node;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.stage.FileChooser;
-import javafx.stage.Stage;
 import javafx.scene.image.Image;
-import java.io.File;
+import javafx.scene.layout.BorderPane;
 import controller.AppController;
 import data_structures.CustomList;
 
+/**
+ * PathfindingView acts as the main UI container for the pathfinding module.
+ * 
+ * It composes the ImagePanel (map rendering and interaction layer)
+ * and the PathFindingControlPanel (user controls) into a single BorderPane layout.
+ * 
+ * This class serves as the bridge between the AppController and the UI,
+ * delegating rendering and user interaction updates to the appropriate panels.
+ */
 public class PathfindingView {
 
     private BorderPane view;
@@ -27,91 +23,121 @@ public class PathfindingView {
     private ImagePanel imagePanel;
     private PathFindingControlPanel controlPanel;
 
+    /**
+     * Constructs the PathfindingView and initializes all UI components.
+     *
+     * @param controller the main application controller responsible for handling logic
+     */
     public PathfindingView(AppController controller) {
-    	this.controller = controller;
-    	this.imagePanel = new ImagePanel();
-    	imagePanel.setController(controller);
+        this.controller = controller;
+        this.imagePanel = new ImagePanel();
+        imagePanel.setController(controller);
         build();
     }
 
+    /**
+     * Builds and assembles the UI layout by combining the image panel and control panel
+     * into a BorderPane structure.
+     */
     private void build() {
 
         view = new BorderPane();
 
-        // =========================
-        // HEADER
-        // =========================
-        Label title = new Label("Pathfinding Mode");
-        title.setFont(new Font("Arial", 20));
-        title.setStyle("-fx-text-fill: white;");
-
-        Button homeBtn = new Button("Home");
-        homeBtn.setStyle("-fx-background-color: #1abc9c; -fx-text-fill: white; -fx-font-weight: bold;");
-        homeBtn.setOnAction(e -> controller.showHome());
-
-        HBox header = new HBox(15, title, homeBtn);
-        header.setPadding(new Insets(10));
-        header.setStyle("-fx-background-color: #2c3e50;");
-        header.setAlignment(Pos.CENTER_LEFT);
-
-        // =========================
-        // PANELS (COMPOSITION ONLY)
-        // =========================
         controlPanel = new PathFindingControlPanel(controller);
 
-        // =========================
-        // LAYOUT ASSIGNMENT
-        // =========================
-        view.setTop(header);
         view.setCenter(imagePanel.getView());
         view.setRight(controlPanel.getView());
 
         view.setStyle("-fx-background-color: #bdc3c7;");
     }
 
-	public BorderPane getView() {
-		return view;
-	}
-    
-    
-	public void renderImage(Image image) {
-	    imagePanel.setImage(image);
-	}
-	
-	public void renderGraph(graph.Graph<graph.Node> graph) {
-	    imagePanel.clearCanvas();
+    /**
+     * Returns the root JavaFX node of this view.
+     *
+     * @return the BorderPane representing the full pathfinding UI
+     */
+    public BorderPane getView() {
+        return view;
+    }
 
-	    if (graph != null) {
-	        imagePanel.drawGraph(graph);
-	    } else {
-	        imagePanel.drawGraphPlaceholder();
-	    }
-	}
-	
-	public void renderGraphPlaceholder() {
-	    imagePanel.clearCanvas();
-	    imagePanel.drawGraphPlaceholder();
-	}
-	
-	public void renderImageOnly() {
-	    imagePanel.drawImageOnly();
-	}
+    /**
+     * Renders the uploaded image onto the canvas.
+     *
+     * @param image the JavaFX Image to display
+     */
+    public void renderImage(Image image) {
+        imagePanel.setImage(image);
+    }
 
-	public void resetCanvas() {
-	    imagePanel.resetView();
-	}
+    /**
+     * Renders a graph overlay on top of the image panel.
+     *
+     * @param graph the graph structure representing nodes and edges
+     */
+    public void renderGraph(graph.Graph<graph.Node> graph) {
 
-	public void drawEndPoint(double x, double y) {
-	    imagePanel.drawEndPoint(x, y);
-	}
+        imagePanel.clearCanvas();
 
-	public void drawStartPoint(double x, double y) {
-	    imagePanel.drawStartPoint(x, y);
-	}
+        if (graph != null) {
+            imagePanel.drawGraph(graph);
+        } else {
+            imagePanel.drawGraphPlaceholder();
+        }
+    }
 
-	public void drawPath(CustomList<Node> path) {
-	    imagePanel.drawPath(path);
-	}
-	
-	
+    /**
+     * Displays a placeholder indicating that no graph is currently available.
+     */
+    public void renderGraphPlaceholder() {
+        imagePanel.clearCanvas();
+        imagePanel.drawGraphPlaceholder();
+    }
+
+    /**
+     * Displays only the image without overlays or graph data.
+     */
+    public void renderImageOnly() {
+        imagePanel.drawImageOnly();
+    }
+
+    /**
+     * Resets the canvas to its initial empty state and clears all overlays,
+     * markers, and drawn elements.
+     */
+    public void resetCanvas() {
+
+        imagePanel.resetView();
+        imagePanel.clearMarkers();
+        imagePanel.clearCanvas();
+        imagePanel.redraw();
+    }
+
+    /**
+     * Draws the selected end point on the canvas.
+     *
+     * @param x the x-coordinate of the end point
+     * @param y the y-coordinate of the end point
+     */
+    public void drawEndPoint(double x, double y) {
+        imagePanel.drawEndPoint(x, y);
+    }
+
+    /**
+     * Draws the selected start point on the canvas.
+     *
+     * @param x the x-coordinate of the start point
+     * @param y the y-coordinate of the start point
+     */
+    public void drawStartPoint(double x, double y) {
+        imagePanel.drawStartPoint(x, y);
+    }
+
+    /**
+     * Renders the computed path as a sequence of connected nodes.
+     *
+     * @param path list of nodes representing the computed shortest path
+     */
+    public void drawPath(CustomList<Node> path) {
+        imagePanel.drawPath(path);
+    }
 }

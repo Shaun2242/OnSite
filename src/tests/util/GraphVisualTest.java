@@ -2,7 +2,6 @@ package tests.util;
 
 import graph.Graph;
 import graph.Node;
-import tests.util.GraphVisualiser;
 
 public class GraphVisualTest {
 
