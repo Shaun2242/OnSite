@@ -5,6 +5,7 @@ import graph.Graph;
 import graph.Node;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -12,6 +13,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import data_structures.CustomList;
 
 /**
@@ -37,6 +39,12 @@ public class DualImagePanel {
 
     private Graph<Node> graph1;
     private Graph<Node> graph2;
+    
+    private StackPane overlay1;
+    private StackPane overlay2;
+
+    ProgressIndicator loader;
+      
 
     /**
      * Constructs the DualImagePanel and initializes the UI layout.
@@ -85,10 +93,21 @@ public class DualImagePanel {
         imagePane1.setAlignment(Pos.CENTER);
         imagePane2.setAlignment(Pos.CENTER);
 
+        // =========================
+        // LOADER OVERLAYS (CENTERED)
+        // =========================
+        overlay1 = buildLoaderOverlay("Processing Image 1...");
+        overlay2 = buildLoaderOverlay("Processing Image 2...");
+
+        // important: overlay should NOT block layout flow permanently
+        imagePane1.getChildren().addAll(overlay1);
+        imagePane2.getChildren().addAll(overlay2);
+
         root.getChildren().addAll(imagePane1, divider, imagePane2);
 
         renderImages();
     }
+ 
 
     /**
      * Returns the root UI container for embedding in parent views.
@@ -151,7 +170,7 @@ public class DualImagePanel {
      */
     private void renderImage1() {
 
-        imagePane1.getChildren().clear();
+    	imagePane1.getChildren().setAll(overlay1);
 
         if (image1 != null) {
 
@@ -175,7 +194,7 @@ public class DualImagePanel {
      */
     private void renderImage2() {
 
-        imagePane2.getChildren().clear();
+    	imagePane2.getChildren().setAll(overlay2);
 
         if (image2 != null) {
 
@@ -225,7 +244,7 @@ public class DualImagePanel {
      */
     private void renderGraph1() {
 
-        imagePane1.getChildren().clear();
+    	imagePane1.getChildren().setAll(overlay1);
 
         if (graph1 == null) {
             Label placeholder = new Label("Graph 1 not generated");
@@ -242,7 +261,7 @@ public class DualImagePanel {
      */
     private void renderGraph2() {
 
-        imagePane2.getChildren().clear();
+    	imagePane2.getChildren().setAll(overlay2);
 
         if (graph2 == null) {
             Label placeholder = new Label("Graph 2 not generated");
@@ -267,8 +286,15 @@ public class DualImagePanel {
         javafx.scene.canvas.Canvas canvas = new javafx.scene.canvas.Canvas(500, 500);
         javafx.scene.canvas.GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        targetPane.getChildren().clear();
-        targetPane.getChildren().add(canvas);
+        targetPane.getChildren().setAll(canvas);
+
+        if (targetPane == imagePane1) {
+            targetPane.getChildren().add(overlay1);
+        }
+
+        if (targetPane == imagePane2) {
+            targetPane.getChildren().add(overlay2);
+        }
 
         CustomList<Node> nodes = graph.getAllNodes();
 
@@ -324,4 +350,52 @@ public class DualImagePanel {
             gc.fillOval(x, y, 3, 3);
         }
     }
+    
+ 
+    private StackPane buildLoaderOverlay(String text) {
+
+        StackPane loaderOverlay = new StackPane();
+
+        loaderOverlay.setVisible(false);
+
+        loaderOverlay.setStyle(
+            "-fx-background-color: rgba(15, 23, 42, 0.72);"
+        );
+
+        ProgressIndicator loaderSpinner = new ProgressIndicator();
+        loaderSpinner.setPrefSize(70, 70);
+
+        Label loaderLabel = new Label(text);
+        loaderLabel.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 15px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        VBox loaderBox = new VBox(15, loaderSpinner, loaderLabel);
+        loaderBox.setAlignment(Pos.CENTER);
+
+        loaderOverlay.getChildren().add(loaderBox);
+
+        return loaderOverlay;
+    }
+    
+    public void showGraphGenerationLoader(String message) {
+
+        overlay1.setVisible(true);
+        overlay2.setVisible(true);
+
+        overlay1.toFront();
+        overlay2.toFront();
+    }
+
+    public void hideGraphGenerationLoader() {
+
+        overlay1.setVisible(false);
+        overlay2.setVisible(false);
+    }
+    
+    
+    
+    
 }

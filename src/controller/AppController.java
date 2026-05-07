@@ -3,6 +3,7 @@ package controller;
 import java.io.File;
 import java.awt.image.BufferedImage;
 
+import javafx.concurrent.Task;
 import javafx.scene.image.Image;
 import service.PathfindingService;
 import service.SimilarityService;
@@ -180,30 +181,62 @@ public class AppController {
     /**
      * Generates graph from loaded image.
      */
-    public void generateGraph() {
+    @SuppressWarnings("unused")
+	public void generateGraph() {
 
         if (loadedImage == null) {
             updateStatus("Please upload an image before generating a graph");
             return;
         }
 
-        try {
+        if (pathFindingView != null) {
+            pathFindingView.showLoader("Generating navigation graph...");
+        }
 
-            BufferedImage bufferedImage =
-                    imageLoader.loadImage(loadedImage.getAbsolutePath());
+        Task<Graph<Node>> graphTask = new Task<>() {
 
-            graph = imageGraphBuilder.buildGraph(bufferedImage);
+            @Override
+            protected Graph<Node> call() throws Exception {
+
+                BufferedImage bufferedImage =
+                        imageLoader.loadImage(loadedImage.getAbsolutePath());
+
+                return imageGraphBuilder.buildGraph(bufferedImage);
+            }
+        };
+
+        graphTask.setOnSucceeded(event -> {
+
+            graph = graphTask.getValue();
 
             updateStatus("Graph generated successfully from image");
 
-        } catch (Exception e) {
+            if (pathFindingView != null) {
+                pathFindingView.hideLoader();
+            }
+        });
+
+        graphTask.setOnFailed(event -> {
 
             graph = null;
 
-            updateStatus("Failed to generate graph: " + e.getMessage());
-            e.printStackTrace();
-        }
+            Throwable error = graphTask.getException();
+
+            updateStatus("Failed to generate graph: " + error.getMessage());
+
+            error.printStackTrace();
+
+            if (pathFindingView != null) {
+                pathFindingView.hideLoader();
+            }
+        });
+
+        Thread thread = new Thread(graphTask);
+
+        thread.setDaemon(true);
+        thread.start();
     }
+  
 
     /**
      * Displays generated graph on UI.
@@ -501,7 +534,8 @@ public class AppController {
     /**
      * Executes full pathfinding workflow.
      */
-    public void runPathfindingAction() {
+    @SuppressWarnings("unused")
+	public void runPathfindingAction() {
 
         if (!startSelected) {
             updateStatus("Start point not selected");
@@ -526,23 +560,66 @@ public class AppController {
             return;
         }
 
-        CustomList<Node> path = runPathfinding('A', startNode, endNode);
+        if (pathFindingView != null) {
+            pathFindingView.showLoader("Calculating optimal route...");
+        }
 
-        if (path == null || path.size() == 0) {
-            updateStatus("No valid path found between selected points");
+        Task<CustomList<Node>> pathTask = new Task<>() {
+
+            @Override
+            protected CustomList<Node> call() throws Exception {
+
+                return runPathfinding('A', startNode, endNode);
+            }
+        };
+
+        pathTask.setOnSucceeded(event -> {
+
+            CustomList<Node> path = pathTask.getValue();
+
+            if (path == null || path.size() == 0) {
+
+                updateStatus("No valid path found between selected points");
+
+                if (pathFindingView != null) {
+                    pathFindingView.drawPath(path);
+                }
+
+            } else {
+
+                if (pathFindingView != null) {
+                    pathFindingView.drawPath(path);
+                }
+
+                updateStatus(
+                    "Path calculated successfully (" + path.size() + " nodes)"
+                );
+            }
 
             if (pathFindingView != null) {
-                pathFindingView.drawPath(path);
+                pathFindingView.hideLoader();
             }
-            return;
-        }
+        });
 
-        if (pathFindingView != null) {
-            pathFindingView.drawPath(path);
-        }
+        pathTask.setOnFailed(event -> {
 
-        updateStatus("Path calculated successfully (" + path.size() + " nodes)");
+            Throwable error = pathTask.getException();
+
+            updateStatus("Pathfinding failed: " + error.getMessage());
+
+            error.printStackTrace();
+
+            if (pathFindingView != null) {
+                pathFindingView.hideLoader();
+            }
+        });
+
+        Thread thread = new Thread(pathTask);
+
+        thread.setDaemon(true);
+        thread.start();
     }
+  
 
     /**
      * Generates similarity graphs for both images.
@@ -559,31 +636,66 @@ public class AppController {
             return;
         }
 
-        try {
-
-            BufferedImage bufferedImage1 =
-                    imageLoader.loadImage(similarityImageFile1.getAbsolutePath());
-
-            BufferedImage bufferedImage2 =
-                    imageLoader.loadImage(similarityImageFile2.getAbsolutePath());
-
-            similarityGraph1 =
-                    imageGraphBuilder.buildGraph(bufferedImage1);
-
-            similarityGraph2 =
-                    imageGraphBuilder.buildGraph(bufferedImage2);
-
-            updateStatus("Similarity graphs generated successfully");
-
-        } catch (Exception e) {
-
-            similarityGraph1 = null;
-            similarityGraph2 = null;
-
-            updateStatus("Failed to generate similarity graphs: " + e.getMessage());
-            e.printStackTrace();
+        if (similarityView != null) {
+            javafx.application.Platform.runLater(() ->
+                similarityView.showLoader("Generating similarity graphs...")
+            );
         }
+
+        Task<Void> task = new Task<>() {
+
+            @Override
+            protected Void call() throws Exception {
+
+                BufferedImage bufferedImage1 =
+                        imageLoader.loadImage(similarityImageFile1.getAbsolutePath());
+
+                BufferedImage bufferedImage2 =
+                        imageLoader.loadImage(similarityImageFile2.getAbsolutePath());
+
+                similarityGraph1 =
+                        imageGraphBuilder.buildGraph(bufferedImage1);
+
+                similarityGraph2 =
+                        imageGraphBuilder.buildGraph(bufferedImage2);
+
+                return null;
+            }
+
+            @Override
+            protected void succeeded() {
+
+                updateStatus("Similarity graphs generated successfully");
+
+                if (similarityView != null) {                    
+                    similarityView.hideLoader();
+                }
+            }
+
+            @Override
+            protected void failed() {
+
+                Throwable error = getException();
+
+                similarityGraph1 = null;
+                similarityGraph2 = null;
+
+                updateStatus("Failed to generate similarity graphs: " + error.getMessage());
+
+                error.printStackTrace();
+
+                if (similarityView != null) {
+                    similarityView.hideLoader();
+                }
+            }
+        };
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
     }
+    
+   
 
     /**
      * Displays similarity graphs.
@@ -618,9 +730,51 @@ public class AppController {
             return;
         }
 
-        double similarity = runSimilarity(similarityGraph1, similarityGraph2);
-        updateStatus(String.format("Similarity score: %.3f", similarity));
+        if (similarityView != null) {
+            javafx.application.Platform.runLater(() ->
+                similarityView.showLoader("Calculating similarity score...")
+            );
+        }
+
+        Task<Double> similarityTask = new Task<>() {
+
+            @Override
+            protected Double call() throws Exception {
+                return runSimilarity(similarityGraph1, similarityGraph2);
+            }
+
+            @Override
+            protected void succeeded() {
+
+                double similarity = getValue();
+
+                updateStatus(String.format("Similarity score: %.3f", similarity));
+
+                if (similarityView != null) {
+                    similarityView.hideLoader();
+                }
+            }
+
+            @Override
+            protected void failed() {
+
+                Throwable error = getException();
+
+                updateStatus("Similarity calculation failed: " + error.getMessage());
+
+                error.printStackTrace();
+
+                if (similarityView != null) {
+                    similarityView.hideLoader();
+                }
+            }
+        };
+
+        Thread thread = new Thread(similarityTask);
+        thread.setDaemon(true);
+        thread.start();
     }
+ 
 
     /**
      * Finds nearest graph node to canvas click.

@@ -76,12 +76,10 @@ public class SimilarityView {
      */
     public void renderGraphs(Graph<Node> g1, Graph<Node> g2) {
 
-        if (dualImagePanel == null) return;
-
-        dualImagePanel.setGraph1(g1);
-        dualImagePanel.setGraph2(g2);
-
-        dualImagePanel.renderGraphs();
+                dualImagePanel.setGraph1(g1);
+                dualImagePanel.setGraph2(g2);
+                dualImagePanel.renderGraphs();
+            
     }
 
     /**
@@ -107,5 +105,14 @@ public class SimilarityView {
         dualImagePanel.setGraph2(null);
 
         dualImagePanel.renderImages();
+    }   
+
+    
+    public void showLoader(String message) {
+    	dualImagePanel.showGraphGenerationLoader(message);
+    }
+
+    public void hideLoader() {
+        dualImagePanel.hideGraphGenerationLoader();
     }
 }

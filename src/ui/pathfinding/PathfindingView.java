@@ -140,4 +140,14 @@ public class PathfindingView {
     public void drawPath(CustomList<Node> path) {
         imagePanel.drawPath(path);
     }
+    
+    public void showLoader(String message) {
+        imagePanel.showLoader(message);
+    }
+
+    public void hideLoader() {
+        imagePanel.hideLoader();
+    }
+    
+    
 }

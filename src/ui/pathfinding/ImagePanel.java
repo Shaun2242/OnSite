@@ -8,8 +8,11 @@ import graph.Node;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
@@ -26,6 +29,12 @@ public class ImagePanel {
 
     private double endX = -1;
     private double endY = -1;
+    
+    private boolean loading = false;
+    
+    private StackPane loaderOverlay;
+    private ProgressIndicator loaderSpinner;
+    private Label loaderLabel;
 
     public ImagePanel() {
         build();
@@ -50,11 +59,18 @@ public class ImagePanel {
         canvas = new Canvas(700, 500);
         gc = canvas.getGraphicsContext2D();
 
-        root.getChildren().add(canvas);
+        buildLoaderOverlay();
+
+        root.getChildren().addAll(canvas, loaderOverlay);
 
         drawBlueprintState();
 
         canvas.setOnMouseClicked(e -> {
+
+            if (loading) {
+                return;
+            }
+
             if (controller != null) {
                 controller.handleCanvasClick(e.getX(), e.getY());
             }
@@ -425,4 +441,48 @@ public class ImagePanel {
             gc.fillOval(endX - 3, endY - 3, 6, 6);
         }
     }
+    
+    private void buildLoaderOverlay() {
+
+        loaderOverlay = new StackPane();
+
+        loaderOverlay.setVisible(false);
+
+        loaderOverlay.setStyle(
+            "-fx-background-color: rgba(15, 23, 42, 0.72);"
+        );
+
+        loaderSpinner = new ProgressIndicator();
+        loaderSpinner.setPrefSize(70, 70);
+
+        loaderLabel = new Label("Processing...");
+        loaderLabel.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 15px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        VBox loaderBox = new VBox(15, loaderSpinner, loaderLabel);
+        loaderBox.setAlignment(Pos.CENTER);
+
+        loaderOverlay.getChildren().add(loaderBox);
+    }
+    
+    public void showLoader(String message) {
+
+        loading = true;
+
+        loaderLabel.setText(message);
+
+        loaderOverlay.setVisible(true);
+    }
+    
+    public void hideLoader() {
+
+        loading = false;
+
+        loaderOverlay.setVisible(false);
+    }
+    
+    
 }
