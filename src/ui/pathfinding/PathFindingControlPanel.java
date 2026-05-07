@@ -18,7 +18,8 @@ public class PathFindingControlPanel {
     private Button selectStartBtn;
     private Button selectEndBtn;
     private Button findPathBtn;
-    private Button showGraphBtn;
+    private Button generateGraphBtn;
+    private Button viewGraphBtn;
     private Button resetBtn;
     private AppController controller;
 
@@ -41,7 +42,8 @@ public class PathFindingControlPanel {
         selectStartBtn = createButton("Select Start");
         selectEndBtn = createButton("Select End");
         findPathBtn = createButton("Find Path");
-        showGraphBtn = createButton("View Graph");
+        generateGraphBtn = createButton("Generate Graph");
+        viewGraphBtn = createButton("View Graph");
         resetBtn = createButton("Reset");
         
         findPathBtn.setDisable(true);
@@ -57,7 +59,8 @@ public class PathFindingControlPanel {
         	    uploadBtn,
 
         	    graphLabel,
-        	    showGraphBtn,
+        	    generateGraphBtn,
+        	    viewGraphBtn,
 
         	    pathLabel,
         	    selectStartBtn,
@@ -145,7 +148,9 @@ public class PathFindingControlPanel {
 
         findPathBtn.setOnAction(e -> controller.runPathfinding('a', null, null));
 
-        showGraphBtn.setOnAction(e -> controller.viewGraph());
+        generateGraphBtn.setOnAction(e -> controller.generateGraph());
+        
+        viewGraphBtn.setOnAction(e -> controller.viewGraph());
 
         resetBtn.setOnAction(e -> controller.resetPathfinding());
     }

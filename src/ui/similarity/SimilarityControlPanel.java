@@ -17,7 +17,8 @@ public class SimilarityControlPanel {
     
     private Button uploadImage1Btn;
     private Button uploadImage2Btn;
-    private Button showGraphsBtn;
+    private Button generateGraphsBtn;
+    private Button viewGraphsBtn;
     private Button runSimilarityBtn;
     private Button resetBtn;
     
@@ -41,7 +42,8 @@ public class SimilarityControlPanel {
         uploadImage1Btn = createButton("Upload Image 1");
         uploadImage2Btn = createButton("Upload Image 2");
 
-        showGraphsBtn = createButton("View Graphs");
+        generateGraphsBtn = createButton("Generate Graphs");
+        viewGraphsBtn = createButton("View Graphs");
         runSimilarityBtn = createButton("View Similarity");
         resetBtn = createButton("Reset");
         
@@ -58,7 +60,8 @@ public class SimilarityControlPanel {
         	    uploadImage2Btn,
 
         	    graphSection,
-        	    showGraphsBtn,
+        	    generateGraphsBtn,
+        	    viewGraphsBtn,
 
         	    similaritySection,
         	    runSimilarityBtn,
@@ -151,7 +154,8 @@ public class SimilarityControlPanel {
             }
         });
 
-        showGraphsBtn.setOnAction(e -> controller.viewGraph());
+        generateGraphsBtn.setOnAction(e -> controller.generateSimilarityGraphs());
+        viewGraphsBtn.setOnAction(e -> controller.viewSimilarityGraphs());
 
         runSimilarityBtn.setOnAction(e ->
             System.out.println("Similarity execution placeholder")

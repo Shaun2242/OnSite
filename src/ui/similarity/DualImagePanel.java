@@ -1,9 +1,14 @@
 package ui.similarity;
 
+import data_structures.CustomList;
+import graph.Edge;
+import graph.Graph;
+import graph.Node;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
@@ -16,6 +21,9 @@ public class DualImagePanel {
     
     private Image image1;
     private Image image2;
+    
+    private graph.Graph<graph.Node> graph1;
+    private graph.Graph<graph.Node> graph2;
     
 
     public DualImagePanel() {
@@ -142,6 +150,111 @@ public class DualImagePanel {
         renderImage2();
     }
     
+    public void setGraph1(graph.Graph<graph.Node> graph) {
+        this.graph1 = graph;
+    }
+    
+    public void setGraph2(graph.Graph<graph.Node> graph) {
+        this.graph2 = graph;
+    }
+    
+    public void renderGraphs() {
+        renderGraph1();
+        renderGraph2();
+    }
+    
+    private void renderGraph1() {
+
+        imagePane1.getChildren().clear();
+
+        if (graph1 == null) {
+            Label placeholder = new Label("Graph 1 not generated");
+            placeholder.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 14;");
+            imagePane1.getChildren().add(placeholder);
+            return;
+        }
+
+        drawGraph(graph1, imagePane1);
+    }
+    
+    private void renderGraph2() {
+
+        imagePane2.getChildren().clear();
+
+        if (graph2 == null) {
+            Label placeholder = new Label("Graph 2 not generated");
+            placeholder.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 14;");
+            imagePane2.getChildren().add(placeholder);
+            return;
+        }
+
+        drawGraph(graph2, imagePane2);
+    }
+    
+    private void drawGraph(Graph<Node> graph, Pane targetPane) {
+
+        if (graph == null) return;
+
+        javafx.scene.canvas.Canvas canvas = new javafx.scene.canvas.Canvas(500, 500);
+        javafx.scene.canvas.GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        targetPane.getChildren().clear();
+        targetPane.getChildren().add(canvas);
+
+        CustomList<Node> nodes = graph.getAllNodes();
+
+        if (nodes == null || nodes.size() == 0) return;
+
+        double width = canvas.getWidth();
+        double height = canvas.getHeight();
+
+        double maxX = 1.0;
+        double maxY = 1.0;
+
+        for (int i = 0; i < nodes.size(); i++) {
+            Node n = nodes.get(i);
+            maxX = Math.max(maxX, n.getX());
+            maxY = Math.max(maxY, n.getY());
+        }
+
+        double scaleX = width / maxX;
+        double scaleY = height / maxY;
+
+        gc.setStroke(javafx.scene.paint.Color.GRAY);
+        gc.setLineWidth(0.8);
+
+        for (int i = 0; i < nodes.size(); i++) {
+
+            Node source = nodes.get(i);
+
+            double sx = source.getX() * scaleX;
+            double sy = source.getY() * scaleY;
+
+            CustomList<Edge<Node>> edges = graph.getEdges(source);
+
+            for (int j = 0; j < edges.size(); j++) {
+
+                Node target = edges.get(j).getTarget();
+
+                double tx = target.getX() * scaleX;
+                double ty = target.getY() * scaleY;
+
+                gc.strokeLine(sx, sy, tx, ty);
+            }
+        }
+
+        gc.setFill(javafx.scene.paint.Color.RED);
+
+        for (int i = 0; i < nodes.size(); i++) {
+
+            Node n = nodes.get(i);
+
+            double x = n.getX() * scaleX;
+            double y = n.getY() * scaleY;
+
+            gc.fillOval(x, y, 3, 3);
+        }
+    }
     
     
 }

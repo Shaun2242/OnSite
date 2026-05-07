@@ -3,9 +3,10 @@ package ui.similarity;
 import java.io.File;
 
 import controller.AppController;
+import graph.Graph;
+import graph.Node;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -81,5 +82,28 @@ public class SimilarityView {
 		return root;
 	}    
     
+	public void renderGraphs(Graph<Node> g1, Graph<Node> g2) {
+
+	    if (dualImagePanel == null) {
+	        return;
+	    }
+
+	    dualImagePanel.setGraph1(g1);
+	    dualImagePanel.setGraph2(g2);
+
+	    dualImagePanel.renderGraphs();
+	}
+	
+	public void renderGraphPlaceholders() {
+
+	    if (dualImagePanel == null) {
+	        return;
+	    }
+
+	    dualImagePanel.renderImages();
+	    
+	}
+	
+	
     
 }

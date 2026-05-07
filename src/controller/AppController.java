@@ -25,6 +25,8 @@ public class AppController {
     private MainWindow mainWindow;
 
     private File loadedImage;
+    private File similarityImageFile1;
+    private File similarityImageFile2;
 
     private boolean showGraph = false;
     private boolean showPath = false;
@@ -34,6 +36,8 @@ public class AppController {
     private Image image2;
 
     private Graph<Node> graph;
+    private Graph<Node> similarityGraph1;
+    private Graph<Node> similarityGraph2;
 
     private final PathfindingService<Node> pathService;
     private final SimilarityService<Node> similarityService;
@@ -159,12 +163,14 @@ public class AppController {
     // -------------------- Graph --------------------
 
     public void generateGraph() {
+
         if (loadedImage == null) {
             updateStatus("Please upload an image before generating a graph");
             return;
         }
 
         try {
+
             BufferedImage bufferedImage =
                     imageLoader.loadImage(loadedImage.getAbsolutePath());
 
@@ -172,25 +178,32 @@ public class AppController {
 
             updateStatus("Graph generated successfully from image");
 
-        } catch (Exception e) {
+        } 
+        catch (Exception e) {
+
+            graph = null;
+
             updateStatus("Failed to generate graph: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     public void viewGraph() {
+
         if (loadedImage == null) {
             updateStatus("Please upload an image first");
             return;
         }
 
         if (graph == null) {
-            generateGraph();
-            if (graph == null) {
-                if (pathFindingView != null) {
-                    pathFindingView.renderGraphPlaceholder();
-                }
-                return;
+
+            updateStatus("Please generate graph first");
+
+            if (pathFindingView != null) {
+                pathFindingView.renderGraphPlaceholder();
             }
+
+            return;
         }
 
         showGraph = true;
@@ -315,7 +328,6 @@ public class AppController {
     // =========================================================
 
     // -------------------- Image Handling --------------------
-
     public void uploadImage(int index, File file) {
 
         if (file == null) {
@@ -328,14 +340,21 @@ public class AppController {
             Image image = new Image(file.toURI().toString(), false);
 
             if (index == 1) {
+
+                similarityImageFile1 = file;
                 image1 = image;
+
                 updateStatus("Image 1 loaded: " + file.getName());
             } 
             else if (index == 2) {
+
+                similarityImageFile2 = file;
                 image2 = image;
+
                 updateStatus("Image 2 loaded: " + file.getName());
             } 
             else {
+
                 updateStatus("Invalid image index");
                 return;
             }
@@ -344,7 +363,9 @@ public class AppController {
                 similarityView.renderImages();
             }
 
-        } catch (Exception e) {
+        } 
+        catch (Exception e) {
+
             updateStatus("Failed to load image");
             e.printStackTrace();
         }
@@ -406,6 +427,64 @@ public class AppController {
         updateStatus("Path calculated");
     }
     
+    
+    public void generateSimilarityGraphs() {
+
+        if (similarityImageFile1 == null) {
+            updateStatus("Please upload Image 1 first");
+            return;
+        }
+
+        if (similarityImageFile2 == null) {
+            updateStatus("Please upload Image 2 first");
+            return;
+        }
+
+        try {
+
+            BufferedImage bufferedImage1 =
+                    imageLoader.loadImage(similarityImageFile1.getAbsolutePath());
+
+            BufferedImage bufferedImage2 =
+                    imageLoader.loadImage(similarityImageFile2.getAbsolutePath());
+
+            similarityGraph1 =
+                    imageGraphBuilder.buildGraph(bufferedImage1);
+
+            similarityGraph2 =
+                    imageGraphBuilder.buildGraph(bufferedImage2);
+
+            updateStatus("Similarity graphs generated successfully");
+        }
+        catch (Exception e) {
+
+            similarityGraph1 = null;
+            similarityGraph2 = null;
+
+            updateStatus("Failed to generate similarity graphs: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    public void viewSimilarityGraphs() {
+
+        if (similarityGraph1 == null || similarityGraph2 == null) {
+
+            updateStatus("Please generate both graphs first");
+
+            if (similarityView != null) {
+                similarityView.renderGraphPlaceholders();
+            }
+
+            return;
+        }
+
+        if (similarityView != null) {
+            similarityView.renderGraphs(similarityGraph1, similarityGraph2);
+        }
+
+        updateStatus("Similarity graphs rendered");
+    }
     
     
 }
