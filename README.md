@@ -23,12 +23,35 @@ Images are converted into graphs where:
 
 1. Open the project in **Eclipse**
 2. Locate the `Main` class
-3. Run the application:
-    Right-click → Run As → Java Application
+3. Configure the VM arguments:
+   - Right-click project → Run As → Run Configurations
+   - Select the project run configuration
+   - Open the **Arguments** tab
+   - Under **VM Arguments**, paste:
 
-4. The home screen will launch
+```bash
+--module-path "./lib/javafx-sdk-26/lib" --add-modules javafx.controls,javafx.fxml,javafx.swing --enable-native-access=javafx.graphics
+```
 
->  Final submission will be executed using a `.jar` file in the `dist/` folder.
+4. Click **Apply**
+5. Run the application:
+   - Right-click → Run As → Java Application
+
+6. The home screen will launch
+
+---
+
+### Option 2: Running the Executable JAR (Submission Version)
+
+1. Open terminal/command prompt in the **project root folder**
+2. Run the following command:
+
+```bash
+java --module-path "./lib/javafx-sdk-26/lib" --add-modules javafx.controls,javafx.fxml,javafx.swing --enable-native-access=javafx.graphics -jar dist/OnSite.jar
+```
+
+> Important:
+> - The application depends on JavaFX runtime libraries to execute correctly
 
 ---
 
