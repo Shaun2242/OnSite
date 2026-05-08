@@ -35,7 +35,7 @@ public class PathfindingService<T extends Node> {
     	IPathfindingAlgorithm<T> algo = algorithms.get(key);
 
         //Accepted/available keys are A and D. Anything else returns null because they dont exist or map to any instance defined
-        if (algo == null) {
+        if(algo == null){
         	//thus shout at them
             throw new IllegalArgumentException("Unknown algorithm: " + type);
         }     

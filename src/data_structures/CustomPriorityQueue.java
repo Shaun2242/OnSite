@@ -22,7 +22,7 @@ public class CustomPriorityQueue<T extends Node> {
 
         PQEntry<T> min = heap.get(0);
 
-        // Move last element to root
+        //Move last element to root
         PQEntry<T> last = heap.removeAt(heap.size() - 1);
 
         if (!isEmpty()) {
@@ -50,7 +50,8 @@ public class CustomPriorityQueue<T extends Node> {
         while (index > 0) {
             int parent = (index - 1) / 2;
 
-            if (heap.get(index).compareTo(heap.get(parent)) >= 0) {
+            if(heap.get(index).compareTo(heap.get(parent)) >= 0) 
+            {
                 break;
             }
 
@@ -62,7 +63,8 @@ public class CustomPriorityQueue<T extends Node> {
     private void downheap(int index) {
         int size = heap.size();
 
-        while (true) {
+        while(true) 
+        {
             int left = 2 * index + 1;
             int right = 2 * index + 2;
             int smallest = index;

@@ -10,7 +10,8 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
 	//awaiting tests...
     @Override
     public double compare(Graph<T> g1, Graph<T> g2) {
-        if (g1 == null || g2 == null) {
+        if(g1 == null || g2 == null) 
+        {
             throw new IllegalArgumentException("Graphs cannot be null");
         }
 
@@ -32,7 +33,7 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
 
     private int countEdges(Graph<T> graph, CustomList<T> nodes) {
         int edgeCount = 0;
-        for (int i = 0; i < nodes.size(); i++) {
+        for(int i = 0; i < nodes.size(); i++){
             edgeCount += graph.getEdges(nodes.get(i)).size();
         }
         return edgeCount;
@@ -42,40 +43,43 @@ public class GraphSimilarityEngine<T extends Node> implements IGraphSimilarity<T
         double totalWeight = 0.0;
         int edgeCount = 0;
 
-        for (int i = 0; i < nodes.size(); i++) {
+        for(int i = 0; i < nodes.size(); i++) {
             CustomList<Edge<T>> edges = graph.getEdges(nodes.get(i));
-            for (int j = 0; j < edges.size(); j++) {
+            for(int j = 0; j < edges.size(); j++) 
+            {
                 totalWeight += edges.get(j).getWeight();
                 edgeCount++;
             }
         }
 
-        if (edgeCount == 0) {
+        if(edgeCount == 0) 
+        {
             return 0.0;
         }
         return totalWeight / edgeCount;
     }
 
     private double edgeDensity(int nodeCount, int edgeCount) {
-        if (nodeCount <= 1) {
+        if(nodeCount <= 1){
             return 0.0;
         }
         return (double) edgeCount / (double) (nodeCount * (nodeCount - 1));
     }
 
     private double averageDegree(int nodeCount, int edgeCount) {
-        if (nodeCount == 0) {
+        if(nodeCount == 0)
+        {
             return 0.0;
         }
         return (double) edgeCount / nodeCount;
     }
 
     private double ratioScore(double a, double b) {
-        if (a == 0.0 && b == 0.0) {
+        if(a == 0.0 && b == 0.0) {
             return 1.0;
         }
         double max = Math.max(a, b);
-        if (max == 0.0) {
+        if(max == 0.0) {
             return 1.0;
         }
         return Math.min(a, b) / max;

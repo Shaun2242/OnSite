@@ -15,7 +15,7 @@ public class CustomList<T> implements Iterable<T>{
         this.data = (T[]) new Object[capacity];
     }
 
-    // ADD ELEMENT
+    //ADD ELEMENT
     public void add(T item) {
         if (size == capacity) {
             resize();
@@ -24,7 +24,7 @@ public class CustomList<T> implements Iterable<T>{
         size++;
     }
 
-    // GET ELEMENT
+    //GET ELEMENT
     public T get(int index) {
         if (index < 0 || index >= size) {
             throw new IndexOutOfBoundsException("Invalid index: " + index);
@@ -41,7 +41,7 @@ public class CustomList<T> implements Iterable<T>{
         data[index] = value;
     }
 
-    // REMOVE AT INDEX
+    //REMOVE AT INDEX
     //update to return removed element
     public T removeAt(int index) {
         if(index < 0 || index >= size) 
@@ -61,17 +61,17 @@ public class CustomList<T> implements Iterable<T>{
         return removed;
     }
 
-    // SIZE
+    //SIZE
     public int size() {
         return size;
     }
 
-    // IS EMPTY
+    //IS EMPTY
     public boolean isEmpty() {
         return size == 0;
     }
 
-    // CONTAINS
+    //CONTAINS
     public boolean contains(T item) {
         for (int i = 0; i < size; i++) {
             if (data[i].equals(item)) {
@@ -81,7 +81,7 @@ public class CustomList<T> implements Iterable<T>{
         return false;
     }
 
-    // RESIZE ARRAY
+    //RESIZE ARRAY
     @SuppressWarnings("unchecked")
     private void resize() {
         capacity = capacity * 2;
