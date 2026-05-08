@@ -747,8 +747,28 @@ public class AppController {
             protected void succeeded() {
 
                 double similarity = getValue();
+                double percentage = similarity * 100;
 
-                updateStatus(String.format("Similarity score: %.2f%%", similarity * 100));
+                String message;
+
+                if (percentage >= 95) {
+                    message = "Similarity score: " + String.format("%.2f%%", percentage)
+                            + " - Minimal Environmental change";
+                } 
+                else if (percentage >= 80) {
+                    message = "Similarity score: " + String.format("%.2f%%", percentage)
+                            + " - Moderate changes";
+                } 
+                else if (percentage >= 60) {
+                    message = "Similarity score: " + String.format("%.2f%%", percentage)
+                            + " - Significant Environmental changes detected";
+                } 
+                else {
+                    message = "Similarity score: " + String.format("%.2f%%", percentage)
+                            + " - Severe environmental disruption";
+                }
+
+                updateStatus(message);
 
                 if (similarityView != null) {
                     similarityView.hideLoader();
@@ -774,6 +794,7 @@ public class AppController {
         thread.setDaemon(true);
         thread.start();
     }
+
  
 
     /**
