@@ -60,13 +60,13 @@ public class MainWindow {
         statusBar.setPadding(new Insets(6, 12, 6, 12));
         statusBar.setStyle(
             "-fx-background-color: #e2e8f0;" +
-            "-fx-text-fill: #334155;" +
-            "-fx-font-size: 11;" +
+            "-fx-text-fill: #0f172a;" +
+            "-fx-font-size: 20;" +
             "-fx-font-weight: bold;"
         );
 
         Label dot = new Label("●");
-        dot.setStyle("-fx-text-fill: #10b981; -fx-font-size: 10;");
+        dot.setStyle("-fx-text-fill: #10b981; -fx-font-size: 15;");
         statusBar.setGraphic(dot);
 
         root.setTop(header);
@@ -177,7 +177,19 @@ public class MainWindow {
      * @param message status message to display
      */
     public void updateStatus(String message) {
-        statusBar.setText("● " + message);
+        statusBar.setText(message);
+
+        Label dot = new Label("●");
+
+        if (message.toLowerCase().contains("failed") || message.toLowerCase().contains("error")) {
+            dot.setStyle("-fx-text-fill: #ef4444; -fx-font-size: 15;");
+        } else if (message.toLowerCase().contains("ready") || message.toLowerCase().contains("success")) {
+            dot.setStyle("-fx-text-fill: #22c55e; -fx-font-size: 15;");
+        } else {
+            dot.setStyle("-fx-text-fill: #f59e0b; -fx-font-size: 15;");
+        }
+
+        statusBar.setGraphic(dot);
     }
 
     /**

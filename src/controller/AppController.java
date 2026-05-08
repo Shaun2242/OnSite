@@ -748,7 +748,7 @@ public class AppController {
 
                 double similarity = getValue();
 
-                updateStatus(String.format("Similarity score: %.3f", similarity));
+                updateStatus(String.format("Similarity score: %.2f%%", similarity * 100));
 
                 if (similarityView != null) {
                     similarityView.hideLoader();
